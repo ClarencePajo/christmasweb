@@ -113,24 +113,24 @@
     }
 
     .theme-text {
-      color: var(--text-main);
+      color: var(--text-main) !important;
       transition: color 0.6s ease;
     }
 
     .theme-muted {
-      color: var(--text-muted);
+      color: var(--text-muted) !important;
       transition: color 0.6s ease;
     }
 
     .theme-subtle {
-      color: var(--text-subtle);
+      color: var(--text-subtle) !important;
       transition: color 0.6s ease;
     }
 
     .theme-input {
-      background-color: var(--input-bg);
-      border: 1px solid var(--border);
-      color: var(--text-main);
+      background-color: var(--input-bg) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text-main) !important;
       transition: background-color 0.5s ease, border-color 0.3s ease, color 0.5s ease;
     }
 
@@ -428,6 +428,9 @@
         <span class="w-1.5 h-1.5 rounded-full accent-bg hub-dot"></span>
         <span>Letter</span>
       </button>
+      <button type="button" data-module="tree" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
+        <span>Tree</span>
+      </button>
       <button type="button" data-module="game" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
         <span>Mini Game</span>
       </button>
@@ -628,68 +631,53 @@
       </h1>
 
       <!-- Crisp Open Card Button -->
-      <button id="openCardBtn" type="button"
-        class="btn-primary inline-flex items-center gap-3 px-7 py-3 rounded-full text-xs font-medium tracking-[0.12em] uppercase cursor-pointer">
-        <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
-        <span>Open Your Card</span>
-      </button>
+      <div class="flex flex-col items-center gap-3">
+        <button id="openCardBtn" type="button"
+          class="btn-primary inline-flex items-center gap-3 px-7 py-3 rounded-full text-xs font-medium tracking-[0.12em] uppercase cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+          <span>Open Your Card</span>
+        </button>
+        <button id="backToTreeBtn" type="button"
+          class="text-[11px] tracking-[0.12em] uppercase theme-subtle hover:text-[var(--text-main)] transition-colors cursor-pointer">
+          ← Back to Tree
+        </button>
+      </div>
     </section>
 
-    <!-- STATE 2: Opened Editorial Greeting Card -->
-    <section id="openedCard" class="stage stage-hidden editorial-card w-full px-8 py-10 sm:px-11 sm:py-14 rounded-sm">
-      <!-- Minimalist Line-Art SVG Sprig + Date -->
-      <div class="reveal-item delay-1 flex items-center justify-between mb-8">
-        <svg class="w-9 h-9 accent-text" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 5v30M20 11l-7 7M20 11l7 7M20 18l-9 9M20 18l9 9" />
-          <circle cx="20" cy="5" r="1.4" fill="currentColor" stroke="none" />
-        </svg>
-        <span class="text-[10px] tracking-[0.26em] uppercase text-ivory/40">
-          No. 25 · Dec 2026
-        </span>
+    <!-- MODULE 1: Opened Greeting Card Letter -->
+    <section id="openedCard" class="stage stage-hidden editorial-card w-full px-8 py-10 sm:px-11 sm:py-12 rounded-sm text-left">
+      <div class="reveal-item delay-1 flex items-center justify-between mb-6">
+        <p class="text-[10px] tracking-[0.26em] uppercase theme-subtle">Module 01 · Letter</p>
+        <span class="w-2 h-2 rounded-full accent-bg"></span>
       </div>
 
-      <!-- Editorial Headline -->
-      <h2 class="reveal-item delay-2 font-serif text-4xl sm:text-[42px] leading-[1.12] font-normal text-ivory mb-7">
-        Merry Christmas,<br />
-        <span id="displayTo" class="italic accent-text">Someone Special</span>
+      <p class="reveal-item delay-2 text-[11px] tracking-[0.18em] uppercase theme-subtle mb-1">Dear</p>
+      <h2 id="displayTo" class="reveal-item delay-2 font-serif italic text-3xl sm:text-4xl font-normal theme-text mb-6">
+        Someone Special
       </h2>
 
-      <div class="reveal-item delay-2 hairline mb-7"></div>
+      <div class="reveal-item delay-3 hairline mb-6"></div>
 
-      <!-- Thoughtful, Non-Romantic Message -->
-      <div id="displayMessage" class="reveal-item delay-3 space-y-4 text-[14.5px] leading-[1.85] text-ivory/80 font-light">
-        <p>
-          For someone who made this year brighter—thank you for the kindness you carry, the calm you bring, and the good energy you share.
-        </p>
-        <p>
-          Wishing you warmth, calm, and joy this Christmas—slow mornings, genuine laughter, and a bright year ahead.
-        </p>
+      <div id="displayMessage" class="reveal-item delay-3 space-y-4 text-[14.5px] leading-[1.85] theme-muted font-light">
+        <p>For someone who made this year brighter—thank you for the kindness you carry, the calm you bring, and the good energy you share.</p>
       </div>
 
-      <!-- Signature -->
-      <div class="reveal-item delay-4 mt-9 pt-6 border-t border-white/10 flex items-end justify-between gap-4">
+      <div class="reveal-item delay-4 mt-8 pt-5 border-t border-[var(--border)] flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p class="text-[10px] tracking-[0.22em] uppercase text-ivory/40 mb-1">Warm wishes,</p>
-          <p id="displayFrom" class="font-serif italic text-2xl text-ivory">Me</p>
+          <p class="text-[10px] tracking-[0.18em] uppercase theme-subtle mb-1">With warmth,</p>
+          <p id="displayFrom" class="font-serif italic text-2xl theme-text">Me</p>
         </div>
-        <span class="w-2 h-2 rounded-full accent-bg mb-2" aria-hidden="true"></span>
-      </div>
 
-      <!-- Interactive Footer Actions -->
-      <div class="reveal-item delay-5 mt-9 flex flex-wrap items-center justify-between gap-3">
-        <button id="sendWishBtn" type="button"
-          class="btn-outline rounded-full px-5 py-2.5 text-xs tracking-[0.08em] uppercase inline-flex items-center gap-2 hover:border-white/40 cursor-pointer">
-          <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
-          <span>Send a Wish</span>
-        </button>
-
-        <button id="replayBtn" type="button"
-          class="text-xs tracking-[0.12em] uppercase text-ivory/45 hover:text-ivory transition-colors px-2 py-2 inline-flex items-center gap-1.5 cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          Replay
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="replayBtn" type="button"
+            class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
+            Replay
+          </button>
+          <button id="sendWishBtn" type="button"
+            class="btn-primary rounded-full px-4 py-2 text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer">
+            Send Wish
+          </button>
+        </div>
       </div>
     </section>
 
@@ -940,7 +928,7 @@
           <div class="text-center">
             <p class="text-[10px] tracking-[0.22em] uppercase theme-subtle mb-3">Share via QR Code</p>
             <div id="qrCodeContainer" class="inline-flex items-center justify-center p-3 bg-white rounded-sm min-w-[156px] min-h-[156px]"></div>
-            <p class="text-[11px] font-light theme-subtle mt-3 leading-relaxed">
+            <p id="qrStatusText" class="text-[11px] font-light theme-subtle mt-3 leading-relaxed">
               Scan to open this exact customized card.
             </p>
           </div>
@@ -1145,22 +1133,22 @@
         // Airy minimalist light mode derived from the entered light color
         const bgLight = Math.max(93, Math.min(98, parsed.hsl.l));
         root.setProperty('--bg', `hsl(${h}, ${Math.min(s, 28)}%, ${bgLight}%)`);
-        root.setProperty('--surface', `hsla(${h}, ${Math.min(s, 24)}%, 100%, 0.78)`);
-        root.setProperty('--card-bg', `hsla(${h}, ${Math.min(s, 24)}%, 100%, 0.82)`);
+        root.setProperty('--surface', `hsla(${h}, ${Math.min(s, 24)}%, 100%, 0.92)`);
+        root.setProperty('--card-bg', `hsla(${h}, ${Math.min(s, 24)}%, 100%, 0.95)`);
         root.setProperty('--canvas-bg', `hsl(${h}, ${Math.min(s, 22)}%, ${Math.max(89, bgLight - 4)}%)`);
-        root.setProperty('--input-bg', `rgba(0, 0, 0, 0.04)`);
-        root.setProperty('--overlay-bg', `hsla(${h}, ${Math.min(s, 20)}%, 97%, 0.86)`);
-        root.setProperty('--chip-bg', `rgba(0, 0, 0, 0.03)`);
+        root.setProperty('--input-bg', `rgba(18, 18, 22, 0.05)`);
+        root.setProperty('--overlay-bg', `hsla(${h}, ${Math.min(s, 20)}%, 97%, 0.90)`);
+        root.setProperty('--chip-bg', `rgba(18, 18, 22, 0.04)`);
         root.setProperty('--btn-primary-bg', `hsl(${h}, ${Math.min(s, 18)}%, 14%)`);
         root.setProperty('--btn-primary-text', `#f8f8fa`);
-        root.setProperty('--text-main', `hsl(${h}, 12%, 12%)`);
-        root.setProperty('--text-muted', `hsla(${h}, 10%, 16%, 0.72)`);
-        root.setProperty('--text-subtle', `hsla(${h}, 10%, 22%, 0.52)`);
-        root.setProperty('--border', `rgba(18, 18, 22, 0.12)`);
-        root.setProperty('--border-strong', `rgba(18, 18, 22, 0.28)`);
+        root.setProperty('--text-main', `#141418`);
+        root.setProperty('--text-muted', `rgba(20, 20, 24, 0.78)`);
+        root.setProperty('--text-subtle', `rgba(20, 20, 24, 0.58)`);
+        root.setProperty('--border', `rgba(18, 18, 22, 0.16)`);
+        root.setProperty('--border-strong', `rgba(18, 18, 22, 0.34)`);
         root.setProperty('--accent', parsed.hex);
-        root.setProperty('--accent-display', `hsl(${h}, ${Math.min(s, 30)}%, 38%)`);
-        root.setProperty('--accent-soft', `rgba(18, 18, 22, 0.07)`);
+        root.setProperty('--accent-display', `hsl(${h}, ${Math.min(s, 36)}%, 32%)`);
+        root.setProperty('--accent-soft', `rgba(18, 18, 22, 0.08)`);
         root.setProperty('--accent-glow', `hsla(${h}, ${Math.min(s, 45)}%, 75%, 0.35)`);
       } else {
         // Deep, rich, tinted dark minimalist mode matching the user's exact hue
@@ -1199,6 +1187,20 @@
       // Update header dot active states
       document.querySelectorAll('.accent-dot').forEach(dot => {
         dot.setAttribute('aria-pressed', dot.dataset.preset === parsed.label ? 'true' : 'false');
+      });
+
+      // Keep legacy Tailwind text-ivory/border-white classes readable on light themes
+      const isLight = parsed.isLightTheme;
+      document.querySelectorAll('#coverCard, #openedCard').forEach(card => {
+        card.querySelectorAll('.text-ivory').forEach(el => {
+          el.classList.toggle('text-[#141418]', isLight);
+        });
+        card.querySelectorAll('[class*="text-ivory/"]').forEach(el => {
+          el.classList.toggle('text-[#141418]/75', isLight);
+        });
+        card.querySelectorAll('.border-white\\/10, .border-white\\/15').forEach(el => {
+          el.classList.toggle('border-black/15', isLight);
+        });
       });
 
       return true;
@@ -1556,12 +1558,18 @@
 
       const visibleCount = Math.floor(treeParticles.length * treeProgress);
       const now = performance.now() * 0.0025;
+      const isLight = Boolean(activeColor && activeColor.isLightTheme);
+      const haloStroke = isLight
+        ? `rgba(30, 30, 38, ${treeGlow ? 0.28 : 0.16})`
+        : `rgba(${activeColor.rgb}, ${treeGlow ? 0.24 : 0.1})`;
+      const shootingColor = isLight ? 'rgba(30, 30, 38, ' : 'rgba(245, 245, 247, ';
+      const accentParticleRgb = isLight ? '24, 24, 28' : activeColor.rgb;
 
       // Subtle rotating orbital halo around the tree
       treeCtx.save();
       treeCtx.translate(cx, (topY + bottomY) * 0.52);
       treeCtx.rotate(Math.sin(now * 0.25) * 0.08);
-      treeCtx.strokeStyle = `rgba(${activeColor.rgb}, ${treeGlow ? 0.24 : 0.1})`;
+      treeCtx.strokeStyle = haloStroke;
       treeCtx.lineWidth = 1;
       treeCtx.beginPath();
       treeCtx.ellipse(0, 0, maxHalfWidth * 1.18, (bottomY - topY) * 0.34, 0, 0, Math.PI * 2);
@@ -1588,7 +1596,7 @@
           shootingStars.splice(i, 1);
           continue;
         }
-        treeCtx.strokeStyle = `rgba(245, 245, 247, ${st.life * 0.7})`;
+        treeCtx.strokeStyle = `${shootingColor}${st.life * (isLight ? 0.55 : 0.7)})`;
         treeCtx.lineWidth = 1.5;
         treeCtx.beginPath();
         treeCtx.moveTo(st.x, st.y);
@@ -1606,15 +1614,23 @@
         if (treeGlow) {
           treeCtx.beginPath();
           treeCtx.arc(x, y, p.size * 2.6, 0, Math.PI * 2);
-          treeCtx.fillStyle = `rgba(${activeColor.rgb}, ${0.14 * twinkle})`;
+          treeCtx.fillStyle = isLight
+            ? `rgba(24, 24, 28, ${0.14 * twinkle})`
+            : `rgba(${activeColor.rgb}, ${0.14 * twinkle})`;
           treeCtx.fill();
         }
 
         treeCtx.beginPath();
         treeCtx.arc(x, y, p.size, 0, Math.PI * 2);
-        treeCtx.fillStyle = i % 7 === 0
-          ? `rgba(${activeColor.rgb}, ${0.95 * twinkle})`
-          : `rgba(245, 245, 247, ${0.75 * twinkle})`;
+        if (isLight) {
+          treeCtx.fillStyle = i % 7 === 0
+            ? `rgba(15, 23, 42, ${0.92 * twinkle})`
+            : `rgba(51, 65, 85, ${0.78 * twinkle})`;
+        } else {
+          treeCtx.fillStyle = i % 7 === 0
+            ? `rgba(${activeColor.rgb}, ${0.95 * twinkle})`
+            : `rgba(245, 245, 247, ${0.75 * twinkle})`;
+        }
         treeCtx.fill();
       }
 
@@ -1631,7 +1647,7 @@
           else treeCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
         }
         treeCtx.closePath();
-        treeCtx.fillStyle = `rgba(${activeColor.rgb}, 0.96)`;
+        treeCtx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.95)' : `rgba(${activeColor.rgb}, 0.96)`;
         treeCtx.fill();
         treeCtx.restore();
       }
@@ -1647,7 +1663,7 @@
         }
         treeCtx.beginPath();
         treeCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        treeCtx.fillStyle = `rgba(${activeColor.rgb}, ${s.alpha})`;
+        treeCtx.fillStyle = `rgba(${accentParticleRgb}, ${s.alpha})`;
         treeCtx.fill();
       }
 
@@ -1927,6 +1943,9 @@
       if (moduleName === 'letter') {
         openedCard.classList.add('card-opened');
         showStage(openedCard);
+      } else if (moduleName === 'tree') {
+        showStage(animationModule);
+        resizeTreeCanvas();
       } else if (moduleName === 'game') {
         showStage(gameModule);
         resizeGameCanvas();
@@ -1998,6 +2017,11 @@
 
     document.getElementById('continueFromIntroBtn').addEventListener('click', () => {
       showStage(coverCard);
+    });
+
+    document.getElementById('backToTreeBtn').addEventListener('click', () => {
+      showStage(animationModule);
+      resizeTreeCanvas();
     });
 
     openCardBtn.addEventListener('click', () => {
@@ -2154,20 +2178,45 @@
     const inputSecretNote3 = document.getElementById('inputSecretNote3');
     const copyShareBtn = document.getElementById('copyShareBtn');
     const qrCodeContainer = document.getElementById('qrCodeContainer');
+    const qrStatusText = document.getElementById('qrStatusText');
     let qrInstance = null;
 
     function renderQRCode() {
       if (!qrCodeContainer || typeof QRCode === 'undefined') return;
       qrCodeContainer.innerHTML = '';
       const shareUrl = buildShareUrl();
-      qrInstance = new QRCode(qrCodeContainer, {
-        text: shareUrl,
-        width: 132,
-        height: 132,
-        colorDark: '#111114',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
+
+      // QRCode.js throws "code length overflow" when URLs with 1000+ word notes exceed capacity
+      if (shareUrl.length > 1800) {
+        qrCodeContainer.classList.add('hidden');
+        if (qrStatusText) {
+          qrStatusText.textContent =
+            'Your notes are too long for a QR code. Use "Copy Share Link" below to send the full message.';
+        }
+        return;
+      }
+
+      try {
+        qrCodeContainer.classList.remove('hidden');
+        qrInstance = new QRCode(qrCodeContainer, {
+          text: shareUrl,
+          width: 132,
+          height: 132,
+          colorDark: '#111114',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+        if (qrStatusText) {
+          qrStatusText.textContent = 'Scan to open this exact customized card.';
+        }
+      } catch (err) {
+        qrCodeContainer.innerHTML = '';
+        qrCodeContainer.classList.add('hidden');
+        if (qrStatusText) {
+          qrStatusText.textContent =
+            'QR code could not fit this much text. Please use "Copy Share Link" instead.';
+        }
+      }
     }
 
     function openModal() {
