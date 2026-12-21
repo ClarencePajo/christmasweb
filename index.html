@@ -1220,7 +1220,7 @@
       to: 'Someone Special',
       message:
         'To someone who made this year a whole lot brighter—even though we’ve only known each other for a short time, it’s rare to meet someone who is so easy to talk to right away. Honestly, getting to know you these past few months ended up being one of the best parts of the end of my year. Thank you for being so genuinely kind, for the calm vibe you always bring, and for the good energy you share every single time we talk.\n\nWishing you plenty of warmth, peace, and happiness this Christmas. I hope you get to enjoy slow mornings, zero stress, and lots of real laughter with the people closest to you. Wishing you all the best and a great year ahead—and I’m definitely looking forward to catching up more and getting to know you better once the new year starts!',
-      from: '-jap',
+      from: 'Me',
       secretQ: 'Which month did we first talk?',
       secretA: 'November',
       secretNote:
@@ -1229,7 +1229,7 @@
       secretA2: 'Hamster',
       secretNote2:
         'Note 2: A small reminder to keep taking care of yourself—you deserve calm days, peaceful moments, and all the good things ahead. Seeing the quiet, genuine way you show up makes it easy to hope that everything goes well for you. Take things one slow step at a time.',
-      secretQ3: 'I am written forward, yet I can only be understood backward. I collect every step you take, turning fleeting moments into permanent ink without ever letting you erase a page. You carry me everywhere you go, and though I grow heavier with every passing year, I am the only compass that shows you how far you have come. What am I?',
+      secretQ3: 'I am written forward, yet I can only be understood backward. I collect every step you take, turning fleeting moments into permanent ink without ever letting you...',
       secretA3: 'Memory',
       secretNote3:
         'Most Important Note: No matter how busy life gets or how far the seasons move, you are deeply valued, respected, and never forgotten. The everyday talks, the random stories, the small laughs, and all the simple memories we’ve made so far are things I truly appreciate and hold close. Sometimes the best connections happen quietly without us even realizing it at first, and looking back, getting to know you has easily become one of my favorite things this year. No matter what happens down the road, I’ll always carry those good moments with me and be thankful for the kindness and steady warmth you brought into my days.\n\nSince this is the final note, I didn’t want to hold back—I just want to be completely honest with you. Over time, I’ve really come to admire who you are and like you a lot more than I ever planned. You have this effortless way of making everything feel lighter and more comfortable, and you’ve genuinely become someone I look forward to talking to every single day. There is zero pressure on your end, and I completely respect whatever pace feels right for you. Knowing and appreciating you as you are is already a gift, but I’d really love to keep spending time together, making new memories, and seeing where this takes us in the new year.'
@@ -2052,6 +2052,27 @@
     let audioCtx = null;
     let audioEnabled = false;
     let chimeTimer = null;
+    let melodyStep = 0;
+
+    // Gentle nostalgic music-box progression (warm Cmaj7 -> Am7 -> Fmaj7 -> G)
+    const nostalgicMelody = [
+      { f: 523.25, h: 1046.50 }, // C5 + overtone
+      { f: 659.25, h: 1318.51 }, // E5
+      { f: 783.99, h: 1567.98 }, // G5
+      { f: 987.77, h: 1975.53 }, // B5
+      { f: 783.99, h: 1567.98 }, // G5
+      { f: 659.25, h: 1318.51 }, // E5
+      { f: 440.00, h: 880.00 },  // A4
+      { f: 523.25, h: 1046.50 }, // C5
+      { f: 659.25, h: 1318.51 }, // E5
+      { f: 783.99, h: 1567.98 }, // G5
+      { f: 349.23, h: 698.46 },  // F4
+      { f: 440.00, h: 880.00 },  // A4
+      { f: 523.25, h: 1046.50 }, // C5
+      { f: 659.25, h: 1318.51 }, // E5
+      { f: 392.00, h: 783.99 },  // G4
+      { f: 493.88, h: 987.77 }   // B4
+    ];
 
     function playChimeNote() {
       if (!audioEnabled) return;
@@ -2059,19 +2080,42 @@
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
-        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25];
-        const freq = notes[Math.floor(Math.random() * notes.length)];
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 1.45);
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const notePair = nostalgicMelody[melodyStep % nostalgicMelody.length];
+        melodyStep++;
+
+        // Main warm bell tone (~5/10 loudness)
+        const oscMain = audioCtx.createOscillator();
+        const gainMain = audioCtx.createGain();
+        oscMain.type = 'triangle';
+        oscMain.frequency.setValueAtTime(notePair.f, now);
+
+        gainMain.gain.setValueAtTime(0.0001, now);
+        gainMain.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
+        gainMain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+
+        // Soft crystalline music-box overtone
+        const oscOvertone = audioCtx.createOscillator();
+        const gainOvertone = audioCtx.createGain();
+        oscOvertone.type = 'sine';
+        oscOvertone.frequency.setValueAtTime(notePair.h, now);
+
+        gainOvertone.gain.setValueAtTime(0.0001, now);
+        gainOvertone.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
+        gainOvertone.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+
+        oscMain.connect(gainMain);
+        gainMain.connect(audioCtx.destination);
+        oscOvertone.connect(gainOvertone);
+        gainOvertone.connect(audioCtx.destination);
+
+        oscMain.start(now);
+        oscOvertone.start(now);
+        oscMain.stop(now + 2.85);
+        oscOvertone.stop(now + 1.65);
       } catch (e) {
         // Ignore audio errors if blocked
       }
@@ -2084,8 +2128,9 @@
       audioLabel.textContent = audioEnabled ? 'Sound On' : 'Sound Off';
       clearInterval(chimeTimer);
       if (audioEnabled) {
+        melodyStep = 0;
         playChimeNote();
-        chimeTimer = setInterval(playChimeNote, 2400);
+        chimeTimer = setInterval(playChimeNote, 950);
       }
     });
 
