@@ -680,8 +680,8 @@
       <div class="reveal-item delay-5 mt-8 pt-6 border-t border-[var(--border)]">
         <p class="text-[10px] tracking-[0.22em] uppercase theme-subtle mb-2">Leave a reply</p>
         <form id="feedbackForm" class="space-y-2.5">
-          <textarea id="feedbackInput" rows="2" maxlength="400" placeholder="Write a quick note or reaction..."
-            class="theme-input w-full rounded-sm px-3.5 py-2.5 text-sm resize-none"></textarea>
+          <textarea id="feedbackInput" rows="3" maxlength="8000" placeholder="Write a quick note or reaction..."
+            class="theme-input w-full rounded-sm px-3.5 py-2.5 text-sm resize-y"></textarea>
           <div class="flex items-center justify-between gap-2">
             <span id="feedbackStatus" class="text-[11px] font-light theme-subtle"></span>
             <button type="submit"
@@ -848,8 +848,8 @@
 
         <div>
           <label for="inputMessage" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1.5">Letter Message</label>
-          <textarea id="inputMessage" rows="3" maxlength="600" placeholder="Write your message..."
-            class="theme-input w-full px-3.5 py-2.5 text-sm leading-relaxed rounded-sm resize-none"></textarea>
+          <textarea id="inputMessage" rows="5" maxlength="10000" placeholder="Write your message..."
+            class="theme-input w-full px-3.5 py-2.5 text-sm leading-relaxed rounded-sm resize-y"></textarea>
         </div>
 
         <div class="hairline my-2"></div>
@@ -869,8 +869,8 @@
 
         <div>
           <label for="inputSecretNote" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1.5">Hidden Secret Note</label>
-          <textarea id="inputSecretNote" rows="3" maxlength="500" placeholder="Message shown once unlocked..."
-            class="theme-input w-full px-3.5 py-2.5 text-sm leading-relaxed rounded-sm resize-none"></textarea>
+          <textarea id="inputSecretNote" rows="5" maxlength="10000" placeholder="Message shown once unlocked..."
+            class="theme-input w-full px-3.5 py-2.5 text-sm leading-relaxed rounded-sm resize-y"></textarea>
         </div>
 
         <div class="pt-3 flex flex-col sm:flex-row gap-2.5">
@@ -1197,12 +1197,12 @@
         const sa = params.get('sa');
         const sn = params.get('sn');
 
-        if (to && to.trim()) note.to = to.trim().slice(0, 40);
-        if (from && from.trim()) note.from = from.trim().slice(0, 40);
-        if (msg && msg.trim()) note.message = msg.trim().slice(0, 600);
-        if (sq && sq.trim()) note.secretQ = sq.trim().slice(0, 160);
-        if (sa && sa.trim()) note.secretA = sa.trim().slice(0, 60);
-        if (sn && sn.trim()) note.secretNote = sn.trim().slice(0, 500);
+        if (to && to.trim()) note.to = to.trim().slice(0, 80);
+        if (from && from.trim()) note.from = from.trim().slice(0, 80);
+        if (msg && msg.trim()) note.message = msg.trim().slice(0, 10000);
+        if (sq && sq.trim()) note.secretQ = sq.trim().slice(0, 300);
+        if (sa && sa.trim()) note.secretA = sa.trim().slice(0, 100);
+        if (sn && sn.trim()) note.secretNote = sn.trim().slice(0, 10000);
         if (color && color.trim()) {
           applyThemeColor(color.trim(), { updateInput: true });
         }
@@ -2068,15 +2068,28 @@
       if (!qrCodeContainer || typeof QRCode === 'undefined') return;
       qrCodeContainer.innerHTML = '';
       const shareUrl = buildShareUrl();
-      qrInstance = new QRCode(qrCodeContainer, {
-        text: shareUrl,
-        width: 132,
-        height: 132,
-        colorDark: '#111114',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
-      });
+      try {
+        qrInstance = new QRCode(qrCodeContainer, {
+          text: shareUrl,
+          width: 132,
+          height: 132,
+          colorDark: '#111114',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        // Long notes exceed what a QR code can hold; the share link still works.
+        qrInstance = null;
+        qrCodeContainer.innerHTML = '';
+        const msg = document.createElement('p');
+        msg.textContent = 'Note is too long for a QR code. Use the share link instead.';
+        msg.style.cssText = 'width:132px;font-size:11px;line-height:1.4;color:#111114;text-align:center;padding:8px;';
+        qrCodeContainer.appendChild(msg);
+      }
     }
+
+    // Netlify rejects page addresses longer than about 10,200 characters.
+    const MAX_SHARE_URL_LENGTH = 10000;
 
     function openModal() {
       if (currentUserEmail !== ADMIN_EMAIL) return;
@@ -2122,7 +2135,12 @@
     copyShareBtn.addEventListener('click', () => {
       saveInputs();
       renderQRCode();
-      copyToClipboard(buildShareUrl());
+      const shareUrl = buildShareUrl();
+      if (shareUrl.length > MAX_SHARE_URL_LENGTH) {
+        showToast('Note is too long to share. Please shorten the message.');
+        return;
+      }
+      copyToClipboard(shareUrl);
     });
 
     // Recipient Feedback / Reply Handling
