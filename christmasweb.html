@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Merry Christmas — A Minimal Note</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- QRCode.js for generating scannable share links -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- Google Fonts: Cormorant Garamond & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0a0a0c',
+            charcoal: '#111114',
+            ivory: '#f5f5f7',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Theme CSS Custom Properties — dynamically updated from typed color */
+    :root {
+      --bg: #110b0b;
+      --surface: rgba(24, 15, 16, 0.88);
+      --card-bg: rgba(24, 15, 16, 0.88);
+      --canvas-bg: #0c0808;
+      --input-bg: rgba(0, 0, 0, 0.28);
+      --overlay-bg: rgba(12, 8, 8, 0.78);
+      --chip-bg: rgba(255, 255, 255, 0.04);
+      --btn-primary-bg: #f5f5f7;
+      --btn-primary-text: #110b0b;
+      --accent: #c84b4b;
+      --accent-display: #e06c6c;
+      --accent-soft: rgba(200, 75, 75, 0.22);
+      --accent-glow: rgba(200, 75, 75, 0.18);
+      --border: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 255, 255, 0.28);
+      --text-main: #f5f5f7;
+      --text-muted: rgba(245, 245, 247, 0.62);
+      --text-subtle: rgba(245, 245, 247, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.6s ease, color 0.6s ease;
+    }
+
+    /* Subtle ambient radial glow tinted by her chosen color */
+    .ambient-glow {
+      background:
+        radial-gradient(circle at 50% 35%, var(--accent-glow) 0%, transparent 60%),
+        radial-gradient(circle at 80% 85%, var(--accent-soft) 0%, transparent 55%);
+      animation: auraDrift 12s ease-in-out infinite alternate;
+      transition: background 0.65s ease;
+    }
+
+    @keyframes auraDrift {
+      0% { transform: scale(1) translate3d(0, 0, 0); }
+      100% { transform: scale(1.06) translate3d(0, -1.5%, 0); }
+    }
+
+    /* Ultra-clean editorial card surface */
+    .editorial-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 24px 70px -24px rgba(0, 0, 0, 0.45);
+      transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease, opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
+    }
+
+    /* Ultra-clean editorial card surface */
+    .editorial-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Theme-aware typography & surface helpers */
+    .theme-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+    }
+
+    .theme-text {
+      color: var(--text-main) !important;
+      transition: color 0.6s ease;
+    }
+
+    .theme-muted {
+      color: var(--text-muted) !important;
+      transition: color 0.6s ease;
+    }
+
+    .theme-subtle {
+      color: var(--text-subtle) !important;
+      transition: color 0.6s ease;
+    }
+
+    .theme-input {
+      background-color: var(--input-bg) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text-main) !important;
+      transition: background-color 0.5s ease, border-color 0.3s ease, color 0.5s ease;
+    }
+
+    .theme-input::placeholder {
+      color: var(--text-subtle);
+    }
+
+    .theme-input:focus {
+      border-color: var(--accent-display);
+      outline: none;
+    }
+
+    .theme-overlay {
+      background-color: var(--overlay-bg);
+      transition: background-color 0.5s ease;
+    }
+
+    /* Accent-aware utilities */
+    .accent-bg {
+      background-color: var(--accent-display);
+      transition: background-color 0.45s ease;
+    }
+
+    .accent-text {
+      color: var(--accent-display);
+      transition: color 0.45s ease;
+    }
+
+    /* Smooth stage transitions */
+    .stage {
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .stage-hidden {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      pointer-events: none;
+      position: absolute;
+    }
+
+    .stage-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      position: relative;
+    }
+
+    /* Staggered text entrance inside the opened card */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-opened .reveal-item {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card-opened .delay-1 { transition-delay: 0.08s; }
+    .card-opened .delay-2 { transition-delay: 0.18s; }
+    .card-opened .delay-3 { transition-delay: 0.30s; }
+    .card-opened .delay-4 { transition-delay: 0.44s; }
+    .card-opened .delay-5 { transition-delay: 0.56s; }
+
+    /* Minimal accent color dot */
+    .accent-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      position: relative;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+
+    .accent-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .accent-dot[aria-pressed="true"]::after {
+      border-color: var(--text-main);
+    }
+
+    .accent-dot:hover {
+      transform: scale(1.15);
+    }
+
+    /* Crisp editorial buttons */
+    .btn-primary {
+      background-color: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      transition: background-color 0.5s ease, color 0.5s ease, opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      transition: border-color 0.3s ease, background-color 0.3s ease, color 0.5s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--border-strong);
+      background-color: var(--accent-soft);
+    }
+
+    /* Hairline divider */
+    .hairline {
+      height: 1px;
+      background-color: var(--border);
+      transition: background-color 0.5s ease;
+    }
+
+    /* Quick-pick suggestion chips inside the entry module */
+    .quick-chip {
+      border: 1px solid var(--border);
+      background-color: var(--chip-bg);
+      color: var(--text-muted);
+      transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--chip-color, var(--border-strong));
+      background-color: var(--accent-soft);
+      color: var(--text-main);
+      transform: translateY(-1px);
+    }
+
+    .quick-chip:active {
+      transform: scale(0.97);
+    }
+
+    /* Live color preview swatch ring */
+    .swatch-preview {
+      background-color: var(--accent-display);
+      box-shadow: 0 0 18px var(--accent-soft);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    /* Toast animation */
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
+    .toast-active {
+      animation: toastSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Module Switcher Pill Bar */
+    .hub-nav {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background-color 0.6s ease, border-color 0.6s ease, opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hub-btn {
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .hub-btn:hover {
+      color: var(--text-main);
+    }
+
+    .hub-btn.active {
+      color: var(--text-main);
+      background-color: var(--accent-soft);
+      border-color: var(--border-strong);
+    }
+
+    /* Gentle shake animation for wrong secret answer */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: gentleShake 0.42s ease;
+    }
+
+    /* Subtle canvas frame */
+    .canvas-frame {
+      background-color: var(--canvas-bg);
+      border: 1px solid var(--border);
+      transition: background-color 0.6s ease, border-color 0.6s ease;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col items-center justify-center min-h-screen px-4 py-14 sm:px-6">
+
+  <!-- Subtle Dynamic Ambient Glow -->
+  <div class="ambient-glow fixed inset-0 pointer-events-none z-0"></div>
+
+  <!-- Minimalist HTML5 Canvas for Falling Snow & Wish Particles -->
+  <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Minimal Top Header Bar (Ambient Controls) -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-6 pointer-events-none">
+    <!-- Compact Accent Switcher + Re-open Color Picker Button -->
+    <div class="pointer-events-auto theme-surface flex items-center gap-3 rounded-full px-3.5 py-2" role="group" aria-label="Theme color controls">
+      <button type="button" class="accent-dot bg-[#dc2626]" data-preset="crimson" aria-label="Crimson Red preset" aria-pressed="false" title="Crimson Red"></button>
+      <button type="button" class="accent-dot bg-[#15803d]" data-preset="pine green" aria-label="Pine Green preset" aria-pressed="false" title="Pine Green"></button>
+      <button type="button" class="accent-dot bg-[#38bdf8]" data-preset="frost blue" aria-label="Frost Blue preset" aria-pressed="false" title="Frost Blue"></button>
+      <button type="button" class="accent-dot bg-[#f5f5f5]" data-preset="crisp white" aria-label="Crisp White preset" aria-pressed="false" title="Crisp White"></button>
+      <button type="button" class="accent-dot bg-[#18181b] border border-white/25" data-preset="black" aria-label="Black preset" aria-pressed="false" title="Black"></button>
+      <span class="w-px h-3.5 bg-current opacity-20"></span>
+      <button id="reopenColorPickerBtn" type="button" aria-label="Change favorite color" title="Type a custom color"
+        class="text-[10px] tracking-[0.14em] uppercase theme-muted hover:text-[var(--text-main)] transition-colors flex items-center gap-1.5 cursor-pointer">
+        <span id="headerSwatchDot" class="w-2 h-2 rounded-full accent-bg inline-block"></span>
+        <span class="hidden sm:inline">Color</span>
+      </button>
+    </div>
+
+    <!-- Right Controls: Mute/Unmute & Personalize -->
+    <div class="pointer-events-auto flex items-center gap-2">
+      <button id="audioToggleBtn" type="button" aria-label="Toggle music box chime" title="Toggle music box chime"
+        class="btn-outline theme-surface rounded-full p-2.5 sm:px-3.5 sm:py-2 flex items-center gap-2 text-xs tracking-wide cursor-pointer">
+        <svg id="audioIconOff" class="w-3.5 h-3.5 theme-muted" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM3 3l18 18" />
+        </svg>
+        <svg id="audioIconOn" class="w-3.5 h-3.5 hidden accent-text" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+        </svg>
+        <span id="audioLabel" class="hidden sm:inline theme-muted font-light">Sound Off</span>
+      </button>
+
+      <button id="openPersonalizeBtn" type="button"
+        class="btn-outline theme-surface rounded-full px-3.5 py-2 hidden items-center gap-1.5 text-xs tracking-wide cursor-pointer">
+        <svg class="w-3.5 h-3.5 theme-muted" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+        </svg>
+        <span class="font-light theme-text">Personalize</span>
+      </button>
+
+      <button id="signOutBtn" type="button" aria-label="Sign out" title="Switch email"
+        class="btn-outline theme-surface rounded-full px-3 py-2 hidden items-center gap-1.5 text-[11px] tracking-wide cursor-pointer">
+        <span class="font-light theme-muted">Lock</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Centered Stage -->
+  <main class="relative z-10 w-full max-w-[500px] lg:max-w-[740px] flex flex-col items-center justify-center my-auto gap-5">
+
+    <!-- STATE -1: Private Email Access Gate -->
+    <section id="authGate" class="stage stage-visible editorial-card w-full px-8 py-12 sm:px-11 sm:py-14 text-center rounded-sm">
+      <div class="w-11 h-11 mx-auto mb-6 rounded-full border border-[var(--border)] flex items-center justify-center accent-text">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <p class="text-[10px] tracking-[0.28em] uppercase theme-subtle mb-3">Private Invitation</p>
+      <h1 class="font-serif italic text-3xl sm:text-4xl font-normal theme-text mb-2.5">Enter your email</h1>
+      <p class="text-xs font-light theme-muted mb-7 leading-relaxed">
+        This note is reserved exclusively for invited recipients.
+      </p>
+      <form id="authForm" class="space-y-3 text-left max-w-[320px] mx-auto">
+        <input id="authEmailInput" type="email" required autocomplete="email" placeholder="yourname@gmail.com"
+          class="theme-input w-full rounded-full px-5 py-3 text-sm text-center" />
+        <p id="authError" class="text-[11px] font-light text-red-400 text-center min-h-[16px]"></p>
+        <button type="submit"
+          class="btn-primary w-full rounded-full py-3 text-xs font-medium uppercase tracking-[0.14em] cursor-pointer">
+          Verify & Enter
+        </button>
+      </form>
+    </section>
+
+    <!-- Minimalist Module Switcher Hub (shown once past the Entry & Intro Animation) -->
+    <nav id="hubNav" class="hub-nav hidden opacity-0 translate-y-2 rounded-full p-1.5 w-full flex items-center justify-between gap-1 overflow-x-auto" aria-label="Experience modules">
+      <button type="button" data-module="letter" class="hub-btn active flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full accent-bg hub-dot"></span>
+        <span>Letter</span>
+      </button>
+      <button type="button" data-module="tree" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
+        <span>Tree</span>
+      </button>
+      <button type="button" data-module="game" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
+        <span>Mini Game</span>
+      </button>
+      <button type="button" data-module="secret" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
+        <svg id="navLockIcon" class="w-3 h-3 opacity-80" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+        <svg id="navUnlockIcon" class="w-3 h-3 hidden accent-text" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+        <span>Secret</span>
+      </button>
+    </nav>
+
+    <!-- STATE 0: Interactive Free-Text Color Entry Module -->
+    <section id="entryModule" class="stage stage-hidden editorial-card w-full px-8 py-12 sm:px-11 sm:py-14 text-center rounded-sm">
+      <p class="text-[10px] tracking-[0.28em] uppercase theme-subtle mb-8">
+        A Quiet Note · Dec 2026
+      </p>
+
+      <h1 class="font-serif italic text-3xl sm:text-4xl font-normal leading-[1.2] theme-text mb-2.5">
+        Before we begin,
+      </h1>
+      <p class="text-sm font-light theme-muted mb-8">
+        what’s your favorite color?
+      </p>
+
+      <!-- Free-Text Input Form with Live Color Preview Swatch -->
+      <form id="colorEntryForm" class="text-left space-y-5">
+        <div>
+          <div class="relative flex items-center">
+            <!-- Live Preview Swatch -->
+            <span id="liveColorSwatch" class="swatch-preview w-5 h-5 rounded-full absolute left-4 pointer-events-none" aria-hidden="true"></span>
+
+            <input id="colorInput" type="text" autocomplete="off" spellcheck="false"
+              placeholder="e.g. lavender, sage green, rose gold, #ff6b6b..."
+              aria-label="Type your favorite color"
+              class="theme-input w-full rounded-full pl-12 pr-4 py-3.5 text-sm" />
+          </div>
+
+          <!-- Live Parse Feedback Label -->
+          <div class="flex items-center justify-between px-2 mt-2.5 min-h-[16px]">
+            <span id="colorFeedback" class="text-[11px] font-light theme-subtle transition-colors">
+              Type any color name or hex code
+            </span>
+            <span id="colorHexBadge" class="text-[10px] tracking-widest uppercase font-mono theme-subtle">
+              #c84b4b
+            </span>
+          </div>
+        </div>
+
+        <!-- Quick-Pick Suggestion Chips -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1" role="group" aria-label="Quick color suggestions">
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] cursor-pointer" data-chip="Crimson" style="--chip-color: #dc2626;">
+            <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>
+            <span>Crimson</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] cursor-pointer" data-chip="Sage Green" style="--chip-color: #8a9a5b;">
+            <span class="w-2 h-2 rounded-full bg-[#8a9a5b]"></span>
+            <span>Sage</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] cursor-pointer" data-chip="Frost Blue" style="--chip-color: #38bdf8;">
+            <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+            <span>Frost Blue</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] cursor-pointer" data-chip="Lavender" style="--chip-color: #b79ced;">
+            <span class="w-2 h-2 rounded-full bg-[#b79ced]"></span>
+            <span>Lavender</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] cursor-pointer" data-chip="Rose Gold" style="--chip-color: #e0a899;">
+            <span class="w-2 h-2 rounded-full bg-[#e0a899]"></span>
+            <span>Rose Gold</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] cursor-pointer" data-chip="White" style="--chip-color: #f5f5f5;">
+            <span class="w-2 h-2 rounded-full bg-[#f5f5f5] border border-black/15"></span>
+            <span>White</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] cursor-pointer" data-chip="Black" style="--chip-color: #52525b;">
+            <span class="w-2 h-2 rounded-full bg-[#18181b] border border-white/30"></span>
+            <span>Black</span>
+          </button>
+        </div>
+
+        <!-- Continue Button -->
+        <div class="pt-3 text-center">
+          <button type="submit"
+            class="btn-primary w-full inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full text-xs font-medium tracking-[0.14em] uppercase cursor-pointer">
+            <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+            <span>Continue</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STATE 0.5: Intro Starlight Tree Animation (shown right after choosing a color) -->
+    <section id="animationModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 lg:p-9 rounded-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase theme-subtle">Welcome</p>
+          <h2 class="font-serif italic text-2xl sm:text-3xl theme-text">Starlight Tree</h2>
+        </div>
+        <span class="text-[10px] tracking-[0.14em] uppercase theme-subtle">Tap canvas for sparkles</span>
+      </div>
+
+      <div class="canvas-frame relative w-full h-[320px] sm:h-[380px] lg:h-[440px] rounded-sm overflow-hidden">
+        <canvas id="treeCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <button id="replayTreeBtn" type="button"
+            class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
+            Replay Tree
+          </button>
+          <button id="glowToggleBtn" type="button"
+            class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] inline-flex items-center gap-2 cursor-pointer">
+            <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+            <span id="glowToggleLabel">Make It Glow</span>
+          </button>
+        </div>
+        <button id="continueFromIntroBtn" type="button"
+          class="btn-primary rounded-full px-5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer">
+          Continue
+        </button>
+      </div>
+    </section>
+
+    <!-- MODULE 2: Interactive Christmas Tree Animation -->
+    <section id="animationModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 rounded-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase theme-subtle">Module 02</p>
+          <h2 class="font-serif italic text-2xl sm:text-3xl theme-text">Starlight Tree</h2>
+        </div>
+        <span class="text-[10px] tracking-[0.14em] uppercase theme-subtle">Tap canvas for sparkles</span>
+      </div>
+
+          <!-- Live Parse Feedback Label -->
+          <div class="flex items-center justify-between px-2 mt-2.5 min-h-[16px]">
+            <span id="colorFeedback" class="text-[11px] font-light text-ivory/45 transition-colors">
+              Type any color name or hex code
+            </span>
+            <span id="colorHexBadge" class="text-[10px] tracking-widest uppercase font-mono text-ivory/35">
+              #c84b4b
+            </span>
+          </div>
+        </div>
+
+        <!-- 4 Quick-Pick Suggestion Chips -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1" role="group" aria-label="Quick color suggestions">
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Crimson" style="--chip-color: #dc2626;">
+            <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>
+            <span>Crimson</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Pine Green" style="--chip-color: #15803d;">
+            <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
+            <span>Pine Green</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Frost Blue" style="--chip-color: #38bdf8;">
+            <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
+            <span>Frost Blue</span>
+          </button>
+          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Crisp White" style="--chip-color: #f5f5f5;">
+            <span class="w-2 h-2 rounded-full bg-[#f5f5f5]"></span>
+            <span>Crisp White</span>
+          </button>
+        </div>
+
+        <!-- Continue Button -->
+        <div class="pt-3 text-center">
+          <button type="submit"
+            class="btn-primary w-full inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full text-xs font-medium tracking-[0.14em] uppercase cursor-pointer">
+            <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+            <span>Continue</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STATE 1: Minimal Monochrome Cover / Envelope -->
+    <section id="coverCard" class="stage stage-hidden editorial-card w-full px-8 py-12 sm:px-12 sm:py-16 text-center rounded-sm">
+      <!-- Top date metadata -->
+      <p class="text-[10px] tracking-[0.28em] uppercase text-ivory/45 mb-10">
+        December 25, 2026
+      </p>
+
+      <!-- Tiny geometric ornament in active chosen color -->
+      <div class="flex items-center justify-center mb-8">
+        <span class="w-10 h-px bg-white/15"></span>
+        <span class="mx-4 w-2.5 h-2.5 rounded-full accent-bg inline-block"></span>
+        <span class="w-10 h-px bg-white/15"></span>
+      </div>
+
+      <!-- Recipient Preview -->
+      <p class="text-[11px] tracking-[0.18em] uppercase text-ivory/40 mb-2">For</p>
+      <h1 id="coverRecipient" class="font-serif italic text-4xl sm:text-5xl font-normal tracking-tight text-ivory mb-10">
+        Someone Special
+      </h1>
+
+      <!-- Crisp Open Card Button -->
+      <div class="flex flex-col items-center gap-3">
+        <button id="openCardBtn" type="button"
+          class="btn-primary inline-flex items-center gap-3 px-7 py-3 rounded-full text-xs font-medium tracking-[0.12em] uppercase cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+          <span>Open Your Card</span>
+        </button>
+        <button id="backToTreeBtn" type="button"
+          class="text-[11px] tracking-[0.12em] uppercase theme-subtle hover:text-[var(--text-main)] transition-colors cursor-pointer">
+          ← Back to Tree
+        </button>
+      </div>
+    </section>
+
+    <!-- MODULE 1: Opened Greeting Card Letter -->
+    <section id="openedCard" class="stage stage-hidden editorial-card w-full px-8 py-10 sm:px-11 sm:py-12 rounded-sm text-left">
+      <div class="reveal-item delay-1 flex items-center justify-between mb-6">
+        <p class="text-[10px] tracking-[0.26em] uppercase theme-subtle">Module 01 · Letter</p>
+        <span class="w-2 h-2 rounded-full accent-bg"></span>
+      </div>
+
+      <p class="reveal-item delay-2 text-[11px] tracking-[0.18em] uppercase theme-subtle mb-1">Dear</p>
+      <h2 id="displayTo" class="reveal-item delay-2 font-serif italic text-3xl sm:text-4xl font-normal theme-text mb-6">
+        Someone Special
+      </h2>
+
+      <div class="reveal-item delay-3 hairline mb-6"></div>
+
+      <div id="displayMessage" class="reveal-item delay-3 space-y-4 text-[14.5px] leading-[1.85] theme-muted font-light">
+        <p>For someone who made this year brighter—thank you for the kindness you carry, the calm you bring, and the good energy you share.</p>
+      </div>
+
+      <div class="reveal-item delay-4 mt-8 pt-5 border-t border-[var(--border)] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="text-[10px] tracking-[0.18em] uppercase theme-subtle mb-1">With warmth,</p>
+          <p id="displayFrom" class="font-serif italic text-2xl theme-text">Me</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="replayBtn" type="button"
+            class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
+            Replay
+          </button>
+          <button id="sendWishBtn" type="button"
+            class="btn-primary rounded-full px-4 py-2 text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer">
+            Send Wish
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: Interactive Christmas Tree Animation -->
+    <section id="animationModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 rounded-sm">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase text-ivory/40">Module 02</p>
+          <h2 class="font-serif italic text-2xl sm:text-3xl text-ivory">Starlight Tree</h2>
+        </div>
+        <span class="text-[10px] tracking-[0.14em] uppercase text-ivory/40">Tap canvas for sparkles</span>
+      </div>
+
+      <div class="canvas-frame relative w-full h-[320px] sm:h-[360px] rounded-sm overflow-hidden">
+        <canvas id="treeCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+        <button id="replayTreeBtn" type="button"
+          class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
+          Replay Tree
+        </button>
+        <button id="glowToggleBtn" type="button"
+          class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] inline-flex items-center gap-2 cursor-pointer">
+          <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+          <span id="glowToggleLabel">Make It Glow</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- MODULE 3: Mini Game ("Catch the Starlight") -->
+    <section id="gameModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 lg:p-9 rounded-sm">
+      <div class="flex items-end justify-between mb-4 gap-3">
+        <div>
+          <p class="text-[10px] tracking-[0.24em] uppercase theme-subtle">Module 03</p>
+          <h2 class="font-serif italic text-2xl sm:text-3xl theme-text">Catch the Starlight</h2>
+        </div>
+        <div class="flex items-center gap-4 text-[11px] tracking-[0.1em] uppercase theme-muted">
+          <div>Score <span id="gameScore" class="font-mono theme-text ml-1">0</span></div>
+          <div>Best <span id="gameBest" class="font-mono accent-text ml-1">0</span></div>
+          <div>Time <span id="gameTime" class="font-mono theme-text ml-1">30</span>s</div>
+        </div>
+      </div>
+
+      <div class="canvas-frame relative w-full h-[300px] sm:h-[360px] lg:h-[420px] rounded-sm overflow-hidden touch-none">
+        <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+        <!-- Start / Game Over Overlay -->
+        <div id="gameOverlay" class="theme-overlay absolute inset-0 backdrop-blur-[2px] flex flex-col items-center justify-center text-center px-6">
+          <p id="gameOverlaySubtitle" class="text-[10px] tracking-[0.24em] uppercase theme-subtle mb-2">Mini Game</p>
+          <h3 id="gameOverlayTitle" class="font-serif italic text-3xl theme-text mb-3">Ready to catch?</h3>
+          <p id="gameOverlayDesc" class="text-xs font-light theme-muted max-w-[260px] leading-relaxed mb-6">
+            Move with your mouse, finger, or arrow keys to catch glowing stars and avoid dark coal drops.
+          </p>
+          <button id="startGameBtn" type="button"
+            class="btn-primary rounded-full px-7 py-2.5 text-xs font-medium uppercase tracking-[0.14em] cursor-pointer">
+            Start Game
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: Locked Secret Note (Question/Riddle) -->
+    <section id="secretModule" class="stage stage-hidden editorial-card w-full px-8 py-10 sm:px-11 sm:py-12 rounded-sm text-center">
+      <!-- Locked State -->
+      <div id="secretLockedView">
+        <div class="w-12 h-12 mx-auto mb-6 rounded-full border border-[var(--border)] flex items-center justify-center accent-text">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+        </div>
+
+        <p class="text-[10px] tracking-[0.26em] uppercase theme-subtle mb-3">Module 04 · Locked</p>
+        <div class="flex items-center justify-center gap-2 mb-3">
+          <span id="secretStepBadge" class="text-[10px] tracking-[0.2em] uppercase accent-text">Question 1 of 3</span>
+          <span class="theme-subtle">·</span>
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span id="stepDot1" class="w-2 h-2 rounded-full accent-bg"></span>
+            <span id="stepDot2" class="w-2 h-2 rounded-full border border-[var(--border-strong)]"></span>
+            <span id="stepDot3" class="w-2 h-2 rounded-full border border-[var(--border-strong)]"></span>
+          </div>
+        </div>
+        <h2 class="font-serif italic text-3xl theme-text mb-4">Secret Note</h2>
+        <p id="secretQuestionText" class="text-sm font-light theme-muted leading-relaxed mb-7 max-w-[340px] mx-auto">
+          What month do we celebrate Christmas?
+        </p>
+
+        <form id="secretForm" class="max-w-[300px] mx-auto space-y-3">
+          <input id="secretAnswerInput" type="text" autocomplete="off" placeholder="Type your answer..."
+            class="theme-input w-full rounded-full px-5 py-3 text-sm text-center" />
+          <p id="secretHintText" class="text-[11px] font-light theme-subtle min-h-[16px]"></p>
+          <button id="secretSubmitBtn" type="submit"
+            class="btn-primary w-full rounded-full py-2.5 text-xs font-medium uppercase tracking-[0.14em] cursor-pointer">
+            Unlock Note 1
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked State (shows the note for the current answered question) -->
+      <div id="secretUnlockedView" class="hidden text-left">
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full border border-[var(--border)] flex items-center justify-center accent-text">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+            </span>
+            <div>
+              <span id="secretUnlockedLabel" class="block text-[10px] tracking-[0.22em] uppercase accent-text">Note 1 Unlocked</span>
+              <span id="secretUnlockedSub" class="block text-[10px] tracking-[0.16em] uppercase theme-subtle">Question 1 of 3</span>
+            </div>
+          </div>
+          <button id="relockSecretBtn" type="button" class="text-[10px] tracking-[0.16em] uppercase theme-subtle hover:text-[var(--text-main)] transition-colors cursor-pointer">
+            Start Over
+          </button>
+        </div>
+
+        <h2 id="secretNoteHeading" class="font-serif italic text-3xl theme-text mb-5">A Hidden Note</h2>
+        <div class="hairline mb-6"></div>
+        <div id="secretNoteDisplay" class="space-y-4 text-[14.5px] leading-[1.85] theme-muted font-light">
+          <p>
+            You unlocked this little corner. Just wanted to remind you that you’re genuinely appreciated—more than a simple card could ever say.
+          </p>
+        </div>
+
+        <div class="mt-8 pt-5 border-t border-[var(--border)] flex items-center justify-between gap-3">
+          <span id="secretFooterCaption" class="text-[10px] tracking-[0.22em] uppercase theme-subtle">Always cheering for you</span>
+          <button id="nextQuestionBtn" type="button"
+            class="btn-primary rounded-full px-5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer">
+            Next Question
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Minimal Footer Caption -->
+  <footer class="relative z-10 mt-10 text-center">
+    <p class="text-[10px] tracking-[0.22em] uppercase theme-subtle opacity-75">
+      Season’s Greetings
+    </p>
+  </footer>
+
+  <!-- Theme-Aware Personalize Modal -->
+  <div id="personalizeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/65 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="editorial-card w-full max-w-md lg:max-w-4xl max-h-[90vh] overflow-y-auto rounded-sm p-7 sm:p-9 lg:p-10 relative">
+      <button id="closeModalBtn" type="button" aria-label="Close modal"
+        class="absolute top-6 right-6 theme-subtle hover:text-[var(--text-main)] transition-colors p-1 cursor-pointer">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <p class="text-[10px] tracking-[0.24em] uppercase theme-subtle mb-1">Personalize</p>
+      <h3 id="modalTitle" class="font-serif text-3xl lg:text-4xl theme-text mb-6">Edit your note</h3>
+
+      <form id="personalizeForm" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="inputTo" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1.5">To</label>
+              <input id="inputTo" type="text" maxlength="40" placeholder="Recipient name"
+                class="theme-input w-full px-3.5 py-2.5 text-sm rounded-sm" />
+            </div>
+            <div>
+              <label for="inputFrom" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1.5">From</label>
+              <input id="inputFrom" type="text" maxlength="40" placeholder="Your name"
+                class="theme-input w-full px-3.5 py-2.5 text-sm rounded-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label for="inputMessage" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1.5">Letter Message</label>
+            <textarea id="inputMessage" rows="5" maxlength="10000" placeholder="Write your message..."
+              class="theme-input w-full px-3.5 py-2.5 text-sm leading-relaxed rounded-sm resize-y"></textarea>
+          </div>
+
+          <div class="hairline my-2"></div>
+          <p class="text-[10px] tracking-[0.2em] uppercase theme-subtle">Secret Note Settings (3 Questions + Notes)</p>
+
+          <div class="space-y-2.5 p-3.5 rounded-sm border border-[var(--border)]">
+            <p class="text-[10px] tracking-[0.18em] uppercase accent-text">Question 1</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inputSecretQ" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Question 1</label>
+                <input id="inputSecretQ" type="text" maxlength="160" placeholder="Ask question 1..."
+                  class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
+              </div>
+              <div>
+                <label for="inputSecretA" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Answer 1</label>
+                <input id="inputSecretA" type="text" maxlength="60" placeholder="e.g. December"
+                  class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="inputSecretNote" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Hidden Note 1</label>
+              <textarea id="inputSecretNote" rows="3" maxlength="10000" placeholder="Hidden note for question 1..."
+                class="theme-input w-full px-3.5 py-2 text-sm leading-relaxed rounded-sm resize-y"></textarea>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 p-3.5 rounded-sm border border-[var(--border)]">
+            <p class="text-[10px] tracking-[0.18em] uppercase accent-text">Question 2</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inputSecretQ2" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Question 2</label>
+                <input id="inputSecretQ2" type="text" maxlength="160" placeholder="Ask question 2..."
+                  class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
+              </div>
+              <div>
+                <label for="inputSecretA2" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Answer 2</label>
+                <input id="inputSecretA2" type="text" maxlength="60" placeholder="e.g. Star"
+                  class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="inputSecretNote2" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Hidden Note 2</label>
+              <textarea id="inputSecretNote2" rows="3" maxlength="10000" placeholder="Hidden note for question 2..."
+                class="theme-input w-full px-3.5 py-2 text-sm leading-relaxed rounded-sm resize-y"></textarea>
+            </div>
+          </div>
+
+          <div class="space-y-2.5 p-3.5 rounded-sm border border-[var(--border-strong)]">
+            <p class="text-[10px] tracking-[0.18em] uppercase accent-text">Question 3 · Most Important Note</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="inputSecretQ3" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Question 3</label>
+                <input id="inputSecretQ3" type="text" maxlength="160" placeholder="Ask final question..."
+                  class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
+              </div>
+              <div>
+                <label for="inputSecretA3" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Answer 3</label>
+                <input id="inputSecretA3" type="text" maxlength="60" placeholder="e.g. Always"
+                  class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
+              </div>
+            </div>
+            <div>
+              <label for="inputSecretNote3" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Most Important Hidden Note</label>
+              <textarea id="inputSecretNote3" rows="5" maxlength="10000" placeholder="Your most important note..."
+                class="theme-input w-full px-3.5 py-2 text-sm leading-relaxed rounded-sm resize-y"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Desktop Share & QR Code Sidebar -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-2 space-y-4 p-5 rounded-sm border border-[var(--border)] bg-black/15">
+          <div class="text-center">
+            <p class="text-[10px] tracking-[0.22em] uppercase theme-subtle mb-3">Share via QR Code</p>
+            <div id="qrCodeContainer" class="inline-flex items-center justify-center p-3 bg-white rounded-sm min-w-[156px] min-h-[156px]"></div>
+            <p id="qrStatusText" class="text-[11px] font-light theme-subtle mt-3 leading-relaxed">
+              Scan to open this exact customized card.
+            </p>
+          </div>
+
+          <div class="hairline"></div>
+
+          <div class="flex flex-col gap-2.5">
+            <button type="submit" class="btn-primary w-full rounded-full py-2.5 text-xs font-medium uppercase tracking-[0.12em] cursor-pointer">
+              Apply Changes
+            </button>
+            <button id="copyShareBtn" type="button" class="btn-outline w-full rounded-full py-2.5 text-xs font-light uppercase tracking-[0.12em] cursor-pointer">
+              Copy Share Link
+            </button>
+          </div>
+        </aside>
+      </form>
+    </div>
+  </div>
+
+  <!-- Minimal Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden theme-surface theme-text rounded-full px-5 py-2 text-xs tracking-wide">
+    Wish sent
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. Dynamic Color Parser (Custom Aesthetic Dictionary + Canvas)
+    // =========================================================
+    const customColorDictionary = {
+      'crimson': '#dc2626',
+      'crimson red': '#dc2626',
+      'burgundy': '#881337',
+      'wine': '#722f37',
+      'ruby': '#e11d48',
+      'rose': '#f43f5e',
+      'rose gold': '#e0a899',
+      'dusty rose': '#c08081',
+      'blush': '#f4acb7',
+      'pink': '#ec4899',
+      'hot pink': '#ff69b4',
+      'baby pink': '#f9a8d4',
+      'pastel pink': '#fbcfe8',
+      'coral': '#fb7185',
+      'peach': '#ffb5a7',
+      'apricot': '#fbceb1',
+      'terracotta': '#c86d51',
+      'rust': '#b7410e',
+      'amber': '#f59e0b',
+      'gold': '#d4af37',
+      'champagne': '#f7e7ce',
+      'cream': '#fffdd0',
+      'ivory': '#fffff0',
+      'mustard': '#d4a017',
+      'honey': '#eab308',
+      'sage': '#8a9a5b',
+      'sage green': '#8a9a5b',
+      'matcha': '#a3b18a',
+      'olive': '#708238',
+      'moss': '#4a5d23',
+      'pine': '#15803d',
+      'pine green': '#15803d',
+      'emerald': '#10b981',
+      'forest': '#228b22',
+      'forest green': '#228b22',
+      'mint': '#6ee7b7',
+      'mint green': '#6ee7b7',
+      'seafoam': '#71bc98',
+      'teal': '#14b8a6',
+      'turquoise': '#2dd4bf',
+      'aqua': '#22d3ee',
+      'cyan': '#06b6d4',
+      'frost': '#8ab4d6',
+      'frost blue': '#38bdf8',
+      'ice blue': '#bae6fd',
+      'sky': '#38bdf8',
+      'sky blue': '#38bdf8',
+      'baby blue': '#93c5fd',
+      'cobalt': '#2563eb',
+      'navy': '#1e3a8a',
+      'lavender': '#b79ced',
+      'lilac': '#c4b5fd',
+      'violet': '#8b5cf6',
+      'plum': '#6b21a8',
+      'white': '#f5f5f5',
+      'crisp white': '#f5f5f5',
+      'snow': '#f8fafc',
+      'pearl': '#f1f5f9',
+      'black': '#18181b'
+    };
+
+    const parserCanvas = document.createElement('canvas');
+    parserCanvas.width = 1;
+    parserCanvas.height = 1;
+    const parserCtx = parserCanvas.getContext('2d', { willReadFrequently: true });
+
+    function resolveColor(rawText) {
+      if (!rawText || !rawText.trim()) return null;
+      const cleaned = rawText.trim().toLowerCase();
+
+      if (customColorDictionary[cleaned]) {
+        return parseToRgbObject(customColorDictionary[cleaned], cleaned);
+      }
+
+      // Check valid hex or CSS color name via browser option style parser
+      const probe = new Option().style;
+      probe.color = '';
+      probe.color = cleaned;
+      if (probe.color) {
+        return parseToRgbObject(probe.color, cleaned);
+      }
+
+      // Allow bare hex codes without leading '#'
+      if (/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(cleaned)) {
+        return parseToRgbObject('#' + cleaned, '#' + cleaned);
+      }
+
+      return null;
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0;
+      const l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+    }
+
+    function parseToRgbObject(cssColor, labelName) {
+      parserCtx.clearRect(0, 0, 1, 1);
+      parserCtx.fillStyle = cssColor;
+      parserCtx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = parserCtx.getImageData(0, 0, 1, 1).data;
+
+      const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      const hsl = rgbToHsl(r, g, b);
+
+      // Relative luminance check to guarantee high contrast
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      const isVeryDark = luminance < 0.16;
+
+      // Detect explicitly light minimalist themes (white, cream, ivory, off-white, pearl, snow, very high luminance)
+      const lightKeywords = ['white', 'cream', 'ivory', 'snow', 'pearl', 'off white', 'champagne', 'alabaster', 'linen'];
+      const isLightTheme =
+        lightKeywords.some(k => labelName === k || labelName.includes(k)) ||
+        (luminance > 0.84 && hsl.s < 28);
+
+      // Lift very dark colors (like "black") to a refined luminous silver-white for accents
+      const displayRgb = isVeryDark
+        ? { r: 212, g: 212, b: 216 }
+        : { r, g, b };
+      const displayHex = isVeryDark ? '#d4d4d8' : hex;
+
+      return {
+        label: labelName,
+        hex,
+        displayHex,
+        rgb: `${displayRgb.r}, ${displayRgb.g}, ${displayRgb.b}`,
+        hsl,
+        isVeryDark,
+        isLightTheme
+      };
+    }
+
+    // Active Theme State
+    let activeColor = resolveColor('crimson');
+    let activeColorInputText = 'Crimson';
+
+    function applyThemeColor(rawText, options = { updateInput: false }) {
+      const parsed = resolveColor(rawText);
+      const feedback = document.getElementById('colorFeedback');
+      const hexBadge = document.getElementById('colorHexBadge');
+      const colorInput = document.getElementById('colorInput');
+
+      if (!parsed) {
+        if (feedback) {
+          feedback.textContent = rawText.trim()
+            ? 'Try a color name or hex (e.g. sage green, #ff6b6b)'
+            : 'Type any color name or hex code';
+        }
+        return false;
+      }
+
+      activeColor = parsed;
+      activeColorInputText = rawText.trim();
+
+      const root = document.documentElement.style;
+      const { h, s } = parsed.hsl;
+      const bgSat = Math.min(s, 42);
+      const surfSat = Math.min(s, 36);
+
+      if (parsed.isLightTheme) {
+        // Airy minimalist light mode derived from the entered light color
+        const bgLight = Math.max(93, Math.min(98, parsed.hsl.l));
+        root.setProperty('--bg', `hsl(${h}, ${Math.min(s, 28)}%, ${bgLight}%)`);
+        root.setProperty('--surface', `hsla(${h}, ${Math.min(s, 24)}%, 100%, 0.92)`);
+        root.setProperty('--card-bg', `hsla(${h}, ${Math.min(s, 24)}%, 100%, 0.95)`);
+        root.setProperty('--canvas-bg', `hsl(${h}, ${Math.min(s, 22)}%, ${Math.max(89, bgLight - 4)}%)`);
+        root.setProperty('--input-bg', `rgba(18, 18, 22, 0.05)`);
+        root.setProperty('--overlay-bg', `hsla(${h}, ${Math.min(s, 20)}%, 97%, 0.90)`);
+        root.setProperty('--chip-bg', `rgba(18, 18, 22, 0.04)`);
+        root.setProperty('--btn-primary-bg', `hsl(${h}, ${Math.min(s, 18)}%, 14%)`);
+        root.setProperty('--btn-primary-text', `#f8f8fa`);
+        root.setProperty('--text-main', `#141418`);
+        root.setProperty('--text-muted', `rgba(20, 20, 24, 0.78)`);
+        root.setProperty('--text-subtle', `rgba(20, 20, 24, 0.58)`);
+        root.setProperty('--border', `rgba(18, 18, 22, 0.16)`);
+        root.setProperty('--border-strong', `rgba(18, 18, 22, 0.34)`);
+        root.setProperty('--accent', parsed.hex);
+        root.setProperty('--accent-display', `hsl(${h}, ${Math.min(s, 36)}%, 32%)`);
+        root.setProperty('--accent-soft', `rgba(18, 18, 22, 0.08)`);
+        root.setProperty('--accent-glow', `hsla(${h}, ${Math.min(s, 45)}%, 75%, 0.35)`);
+      } else {
+        // Deep, rich, tinted dark minimalist mode matching the user's exact hue
+        const baseLight = parsed.isVeryDark ? 5 : 7;
+        const surfLight = parsed.isVeryDark ? 9 : 11;
+        root.setProperty('--bg', `hsl(${h}, ${bgSat}%, ${baseLight}%)`);
+        root.setProperty('--surface', `hsla(${h}, ${surfSat}%, ${surfLight}%, 0.86)`);
+        root.setProperty('--card-bg', `hsla(${h}, ${surfSat}%, ${surfLight}%, 0.88)`);
+        root.setProperty('--canvas-bg', `hsl(${h}, ${bgSat}%, ${Math.max(4, baseLight - 2)}%)`);
+        root.setProperty('--input-bg', `rgba(0, 0, 0, 0.30)`);
+        root.setProperty('--overlay-bg', `hsla(${h}, ${bgSat}%, ${baseLight}%, 0.82)`);
+        root.setProperty('--chip-bg', `rgba(255, 255, 255, 0.04)`);
+        root.setProperty('--btn-primary-bg', `#f5f5f7`);
+        root.setProperty('--btn-primary-text', `hsl(${h}, ${bgSat}%, ${baseLight + 2}%)`);
+        root.setProperty('--text-main', `#f5f5f7`);
+        root.setProperty('--text-muted', `rgba(245, 245, 247, 0.68)`);
+        root.setProperty('--text-subtle', `rgba(245, 245, 247, 0.44)`);
+        root.setProperty('--border', `rgba(255, 255, 255, 0.13)`);
+        root.setProperty('--border-strong', `rgba(255, 255, 255, 0.28)`);
+        root.setProperty('--accent', parsed.hex);
+        root.setProperty('--accent-display', parsed.displayHex);
+        root.setProperty('--accent-soft', `rgba(${parsed.rgb}, 0.22)`);
+        root.setProperty('--accent-glow', `rgba(${parsed.rgb}, 0.18)`);
+      }
+
+      if (feedback) {
+        feedback.textContent = parsed.isLightTheme
+          ? `Light theme applied (${parsed.label})`
+          : `Theme applied (${parsed.label})`;
+      }
+      if (hexBadge) hexBadge.textContent = parsed.hex;
+      if (options.updateInput && colorInput) {
+        colorInput.value = rawText.trim();
+      }
+
+      // Update header dot active states
+      document.querySelectorAll('.accent-dot').forEach(dot => {
+        dot.setAttribute('aria-pressed', dot.dataset.preset === parsed.label ? 'true' : 'false');
+      });
+
+      // Keep legacy Tailwind text-ivory/border-white classes readable on light themes
+      const isLight = parsed.isLightTheme;
+      document.querySelectorAll('#coverCard, #openedCard').forEach(card => {
+        card.querySelectorAll('.text-ivory').forEach(el => {
+          el.classList.toggle('text-[#141418]', isLight);
+        });
+        card.querySelectorAll('[class*="text-ivory/"]').forEach(el => {
+          el.classList.toggle('text-[#141418]/75', isLight);
+        });
+        card.querySelectorAll('.border-white\\/10, .border-white\\/15').forEach(el => {
+          el.classList.toggle('border-black/15', isLight);
+        });
+      });
+
+      return true;
+    }
+
+    // Header preset dot clicks
+    document.querySelectorAll('.accent-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyThemeColor(btn.dataset.preset, { updateInput: true });
+      });
+    });
+
+    // =========================================================
+    // 2. Content State & URL Query Parameters
+    // =========================================================
+    const defaultNote = {
+      to: 'Someone Special',
+      message:
+        'For someone who made this year brighter—thank you for the kindness you carry, the calm you bring, and the good energy you share.\n\nWishing you warmth, calm, and joy this Christmas—slow mornings, genuine laughter, and a bright year ahead.',
+      from: 'Me',
+      secretQ: 'What month do we celebrate Christmas?',
+      secretA: 'December',
+      secretNote:
+        'Note 1: You unlocked the first door. Thank you for the quiet moments and genuine kindness you bring.',
+      secretQ2: 'What shines at the very top of a Christmas tree?',
+      secretA2: 'Star',
+      secretNote2:
+        'Note 2: A small reminder to keep taking care of yourself—you deserve calm days and good things.',
+      secretQ3: 'What is the one word for how long these wishes last?',
+      secretA3: 'Always',
+      secretNote3:
+        'Most Important Note: No matter how busy life gets or how far the seasons move, you are deeply valued, respected, and never forgotten.'
+    };
+
+    let note = { ...defaultNote };
+    let secretStep = 0; // 0 = Q1, 1 = Q2, 2 = Q3 (final most important note)
+    let unlockedSteps = [false, false, false];
+    let viewingUnlockedNote = false;
+
+    const coverRecipient = document.getElementById('coverRecipient');
+    const displayTo = document.getElementById('displayTo');
+    const displayMessage = document.getElementById('displayMessage');
+    const displayFrom = document.getElementById('displayFrom');
+    const secretQuestionText = document.getElementById('secretQuestionText');
+    const secretNoteDisplay = document.getElementById('secretNoteDisplay');
+    const secretStepBadge = document.getElementById('secretStepBadge');
+    const secretSubmitBtn = document.getElementById('secretSubmitBtn');
+    const secretUnlockedLabel = document.getElementById('secretUnlockedLabel');
+    const secretUnlockedSub = document.getElementById('secretUnlockedSub');
+    const secretNoteHeading = document.getElementById('secretNoteHeading');
+    const secretFooterCaption = document.getElementById('secretFooterCaption');
+    const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+    const stepDots = [
+      document.getElementById('stepDot1'),
+      document.getElementById('stepDot2'),
+      document.getElementById('stepDot3')
+    ];
+
+    function getSecretSteps() {
+      return [
+        { q: note.secretQ, a: note.secretA, n: note.secretNote },
+        { q: note.secretQ2, a: note.secretA2, n: note.secretNote2 },
+        { q: note.secretQ3, a: note.secretA3, n: note.secretNote3 }
+      ];
+    }
+
+    function renderSecretStep() {
+      const steps = getSecretSteps();
+      const current = steps[secretStep] || steps[0];
+      const isFinal = secretStep === 2;
+
+      secretStepBadge.textContent = isFinal
+        ? 'Question 3 of 3 · Final'
+        : `Question ${secretStep + 1} of 3`;
+      secretQuestionText.textContent = current.q;
+      secretSubmitBtn.textContent = isFinal ? 'Unlock Final Note' : `Unlock Note ${secretStep + 1}`;
+
+      stepDots.forEach((dot, idx) => {
+        if (!dot) return;
+        dot.classList.toggle('accent-bg', unlockedSteps[idx] || idx === secretStep);
+        dot.classList.toggle('border', !unlockedSteps[idx] && idx !== secretStep);
+        dot.classList.toggle('border-[var(--border-strong)]', !unlockedSteps[idx] && idx !== secretStep);
+      });
+
+      if (viewingUnlockedNote && unlockedSteps[secretStep]) {
+        secretLockedView.classList.add('hidden');
+        secretUnlockedView.classList.remove('hidden');
+        secretUnlockedLabel.textContent = isFinal
+          ? 'Most Important Note Unlocked'
+          : `Note ${secretStep + 1} Unlocked`;
+        secretUnlockedSub.textContent = `Question ${secretStep + 1} of 3`;
+        secretNoteHeading.textContent = isFinal
+          ? 'The Most Important Note'
+          : `Hidden Note ${secretStep + 1}`;
+        secretFooterCaption.textContent = isFinal
+          ? 'Saved for you · Most important'
+          : 'Always cheering for you';
+
+        secretNoteDisplay.innerHTML = '';
+        current.n.split(/\n+/).forEach(line => {
+          const text = line.trim();
+          if (!text) return;
+          const p = document.createElement('p');
+          p.textContent = text;
+          secretNoteDisplay.appendChild(p);
+        });
+
+        nextQuestionBtn.textContent = isFinal ? 'Review From Note 1' : `Next Question (${secretStep + 2}/3)`;
+      } else {
+        secretUnlockedView.classList.add('hidden');
+        secretLockedView.classList.remove('hidden');
+      }
+    }
+
+    function loadFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const to = params.get('to');
+        const from = params.get('from');
+        const msg = params.get('msg');
+        const color = params.get('color') || params.get('accent');
+        const sq = params.get('sq');
+        const sa = params.get('sa');
+        const sn = params.get('sn');
+        const sq2 = params.get('sq2');
+        const sa2 = params.get('sa2');
+        const sn2 = params.get('sn2');
+        const sq3 = params.get('sq3');
+        const sa3 = params.get('sa3');
+        const sn3 = params.get('sn3');
+
+        if (to && to.trim()) note.to = to.trim().slice(0, 80);
+        if (from && from.trim()) note.from = from.trim().slice(0, 80);
+        if (msg && msg.trim()) note.message = msg.trim().slice(0, 10000);
+        if (sq && sq.trim()) note.secretQ = sq.trim().slice(0, 300);
+        if (sa && sa.trim()) note.secretA = sa.trim().slice(0, 100);
+        if (sn && sn.trim()) note.secretNote = sn.trim().slice(0, 10000);
+        if (sq2 && sq2.trim()) note.secretQ2 = sq2.trim().slice(0, 300);
+        if (sa2 && sa2.trim()) note.secretA2 = sa2.trim().slice(0, 100);
+        if (sn2 && sn2.trim()) note.secretNote2 = sn2.trim().slice(0, 10000);
+        if (sq3 && sq3.trim()) note.secretQ3 = sq3.trim().slice(0, 300);
+        if (sa3 && sa3.trim()) note.secretA3 = sa3.trim().slice(0, 100);
+        if (sn3 && sn3.trim()) note.secretNote3 = sn3.trim().slice(0, 10000);
+        if (color && color.trim()) {
+          applyThemeColor(color.trim(), { updateInput: true });
+        }
+      } catch (e) {
+        // Fallback silently to defaults
+      }
+      renderNote();
+    }
+
+    function renderNote() {
+      coverRecipient.textContent = note.to;
+      displayTo.textContent = note.to;
+      displayFrom.textContent = note.from;
+
+      displayMessage.innerHTML = '';
+      note.message.split(/\n+/).forEach(line => {
+        const text = line.trim();
+        if (!text) return;
+        const p = document.createElement('p');
+        p.textContent = text;
+        displayMessage.appendChild(p);
+      });
+
+      renderSecretStep();
+    }
+
+    function buildShareUrl() {
+      const url = new URL(window.location.href);
+      url.search = '';
+      url.searchParams.set('to', note.to);
+      url.searchParams.set('from', note.from);
+      url.searchParams.set('color', activeColorInputText || activeColor.hex);
+      if (note.message !== defaultNote.message) url.searchParams.set('msg', note.message);
+      if (note.secretQ !== defaultNote.secretQ) url.searchParams.set('sq', note.secretQ);
+      if (note.secretA !== defaultNote.secretA) url.searchParams.set('sa', note.secretA);
+      if (note.secretNote !== defaultNote.secretNote) url.searchParams.set('sn', note.secretNote);
+      if (note.secretQ2 !== defaultNote.secretQ2) url.searchParams.set('sq2', note.secretQ2);
+      if (note.secretA2 !== defaultNote.secretA2) url.searchParams.set('sa2', note.secretA2);
+      if (note.secretNote2 !== defaultNote.secretNote2) url.searchParams.set('sn2', note.secretNote2);
+      if (note.secretQ3 !== defaultNote.secretQ3) url.searchParams.set('sq3', note.secretQ3);
+      if (note.secretA3 !== defaultNote.secretA3) url.searchParams.set('sa3', note.secretA3);
+      if (note.secretNote3 !== defaultNote.secretNote3) url.searchParams.set('sn3', note.secretNote3);
+      return url.toString();
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const el = document.createElement('textarea');
+        el.value = text;
+        el.setAttribute('readonly', '');
+        el.style.position = 'fixed';
+        el.style.opacity = '0';
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showToast('Share link copied');
+      } catch (e) {
+        showToast('Could not copy link');
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.remove('hidden', 'toast-active');
+      void toast.offsetWidth;
+      toast.classList.add('toast-active');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================
+    // 8. Module 4: Secret Note (3 Sequential Questions + Notes)
+    // =========================================================
+    const ADMIN_EMAIL = 'josephojap@gmail.com';
+    const ALLOWED_EMAILS = [ADMIN_EMAIL, 'rodriguezstephanieclarianne@gmail.com'];
+    let currentUserEmail = '';
+
+    // Snow & Wish Burst Canvas
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let w = 0;
+    let h = 0;
+    const snowflakes = [];
+    const wishParticles = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      snowCanvas.width = Math.floor(w * dpr);
+      snowCanvas.height = Math.floor(h * dpr);
+      snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      if (snowflakes.length === 0) {
+        for (let i = 0; i < 42; i++) {
+          snowflakes.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.9 + Math.random() * 2.1,
+            speedY: 0.35 + Math.random() * 0.85,
+            drift: (Math.random() - 0.5) * 0.45,
+            alpha: 0.18 + Math.random() * 0.45
+          });
+        }
+      }
+    }
+
+    function releaseWishBurst(originX = w / 2, originY = h / 2) {
+      for (let i = 0; i < 28; i++) {
+        const angle = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+        const speed = 1.6 + Math.random() * 3.8;
+        wishParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.2,
+          life: 1,
+          decay: 0.016 + Math.random() * 0.015,
+          size: 1.8 + Math.random() * 2.5
+        });
+      }
+    }
+
+    function loop() {
+      snowCtx.clearRect(0, 0, w, h);
+
+      for (const flake of snowflakes) {
+        flake.y += flake.speedY;
+        flake.x += flake.drift + Math.sin(flake.y * 0.01) * 0.2;
+        if (flake.y > h + 8) {
+          flake.y = -8;
+          flake.x = Math.random() * w;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = activeColor.isLightTheme
+          ? `rgba(30, 30, 36, ${flake.alpha * 0.45})`
+          : `rgba(245, 245, 247, ${flake.alpha})`;
+        snowCtx.fill();
+      }
+
+      for (let i = wishParticles.length - 1; i >= 0; i--) {
+        const p = wishParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          wishParticles.splice(i, 1);
+          continue;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(${activeColor.rgb}, ${p.life})`;
+        snowCtx.fill();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    // Starlight Tree Canvas Animation
+    const treeCanvas = document.getElementById('treeCanvas');
+    const treeCtx = treeCanvas.getContext('2d');
+    let treeW = 0;
+    let treeH = 0;
+    let treeParticles = [];
+    let treeSparkles = [];
+    let shootingStars = [];
+    let treeProgress = 0;
+    let treeGlow = false;
+
+    function initTreeParticles() {
+      treeParticles = [];
+      shootingStars = [];
+      const count = 240;
+      for (let i = 0; i < count; i++) {
+        const t = i / count;
+        treeParticles.push({
+          t,
+          angle: i * 2.39996,
+          radiusScale: 0.08 + t * 0.92,
+          size: 1.3 + Math.random() * 2.2,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+      treeProgress = 0;
+    }
+
+    function resizeTreeCanvas() {
+      if (!treeCanvas) return;
+      const rect = treeCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      treeW = Math.max(1, rect.width);
+      treeH = Math.max(1, rect.height);
+      treeCanvas.width = Math.floor(treeW * dpr);
+      treeCanvas.height = Math.floor(treeH * dpr);
+      treeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function animateTree() {
+      if (treeW === 0 || treeH === 0) resizeTreeCanvas();
+      treeCtx.clearRect(0, 0, treeW, treeH);
+
+      treeProgress = Math.min(1, treeProgress + 0.012);
+      const cx = treeW / 2;
+      const topY = treeH * 0.16;
+      const bottomY = treeH * 0.84;
+      const maxHalfWidth = Math.min(treeW * 0.38, 155);
+
+      const visibleCount = Math.floor(treeParticles.length * treeProgress);
+      const now = performance.now() * 0.0025;
+      const isLight = Boolean(activeColor && activeColor.isLightTheme);
+      const haloStroke = isLight
+        ? `rgba(30, 30, 38, ${treeGlow ? 0.28 : 0.16})`
+        : `rgba(${activeColor.rgb}, ${treeGlow ? 0.24 : 0.1})`;
+      const shootingColor = isLight ? 'rgba(30, 30, 38, ' : 'rgba(245, 245, 247, ';
+      const accentParticleRgb = isLight ? '24, 24, 28' : activeColor.rgb;
+
+      // Subtle rotating orbital halo around the tree
+      treeCtx.save();
+      treeCtx.translate(cx, (topY + bottomY) * 0.52);
+      treeCtx.rotate(Math.sin(now * 0.25) * 0.08);
+      treeCtx.strokeStyle = haloStroke;
+      treeCtx.lineWidth = 1;
+      treeCtx.beginPath();
+      treeCtx.ellipse(0, 0, maxHalfWidth * 1.18, (bottomY - topY) * 0.34, 0, 0, Math.PI * 2);
+      treeCtx.stroke();
+      treeCtx.restore();
+
+      // Occasional shooting star across the upper canvas
+      if (Math.random() < 0.008 && shootingStars.length < 2) {
+        shootingStars.push({
+          x: Math.random() * treeW * 0.7,
+          y: treeH * 0.08 + Math.random() * treeH * 0.2,
+          vx: 5 + Math.random() * 3,
+          vy: 1.6 + Math.random() * 1.2,
+          life: 1
+        });
+      }
+
+      for (let i = shootingStars.length - 1; i >= 0; i--) {
+        const st = shootingStars[i];
+        st.x += st.vx;
+        st.y += st.vy;
+        st.life -= 0.025;
+        if (st.life <= 0) {
+          shootingStars.splice(i, 1);
+          continue;
+        }
+        treeCtx.strokeStyle = `${shootingColor}${st.life * (isLight ? 0.55 : 0.7)})`;
+        treeCtx.lineWidth = 1.5;
+        treeCtx.beginPath();
+        treeCtx.moveTo(st.x, st.y);
+        treeCtx.lineTo(st.x - st.vx * 5, st.y - st.vy * 5);
+        treeCtx.stroke();
+      }
+
+      for (let i = 0; i < visibleCount; i++) {
+        const p = treeParticles[i];
+        const y = topY + p.t * (bottomY - topY);
+        const spread = p.t * maxHalfWidth;
+        const x = cx + Math.cos(p.angle + now * 0.45) * spread * 0.88;
+        const twinkle = 0.55 + 0.45 * Math.sin(now * 2 + p.phase);
+
+        if (treeGlow) {
+          treeCtx.beginPath();
+          treeCtx.arc(x, y, p.size * 2.6, 0, Math.PI * 2);
+          treeCtx.fillStyle = isLight
+            ? `rgba(24, 24, 28, ${0.14 * twinkle})`
+            : `rgba(${activeColor.rgb}, ${0.14 * twinkle})`;
+          treeCtx.fill();
+        }
+
+        treeCtx.beginPath();
+        treeCtx.arc(x, y, p.size, 0, Math.PI * 2);
+        if (isLight) {
+          treeCtx.fillStyle = i % 7 === 0
+            ? `rgba(15, 23, 42, ${0.92 * twinkle})`
+            : `rgba(51, 65, 85, ${0.78 * twinkle})`;
+        } else {
+          treeCtx.fillStyle = i % 7 === 0
+            ? `rgba(${activeColor.rgb}, ${0.95 * twinkle})`
+            : `rgba(245, 245, 247, ${0.75 * twinkle})`;
+        }
+        treeCtx.fill();
+      }
+
+      if (treeProgress > 0.85) {
+        const pulse = 1 + 0.14 * Math.sin(now * 3.2);
+        treeCtx.save();
+        treeCtx.translate(cx, topY - 6);
+        treeCtx.scale(pulse, pulse);
+        treeCtx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? 12 : 4.8;
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) treeCtx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else treeCtx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        treeCtx.closePath();
+        treeCtx.fillStyle = isLight ? 'rgba(15, 23, 42, 0.95)' : `rgba(${activeColor.rgb}, 0.96)`;
+        treeCtx.fill();
+        treeCtx.restore();
+      }
+
+      for (let i = treeSparkles.length - 1; i >= 0; i--) {
+        const s = treeSparkles[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.alpha -= 0.03;
+        if (s.alpha <= 0) {
+          treeSparkles.splice(i, 1);
+          continue;
+        }
+        treeCtx.beginPath();
+        treeCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        treeCtx.fillStyle = `rgba(${accentParticleRgb}, ${s.alpha})`;
+        treeCtx.fill();
+      }
+
+      requestAnimationFrame(animateTree);
+    }
+
+    treeCanvas.addEventListener('click', (e) => {
+      const rect = treeCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      for (let i = 0; i < 16; i++) {
+        const angle = (Math.PI * 2 * i) / 16;
+        const speed = 1 + Math.random() * 2.5;
+        treeSparkles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          r: 1.5 + Math.random() * 2,
+          alpha: 1
+        });
+      }
+    });
+
+    document.getElementById('replayTreeBtn').addEventListener('click', () => {
+      initTreeParticles();
+    });
+
+    document.getElementById('glowToggleBtn').addEventListener('click', () => {
+      treeGlow = !treeGlow;
+      document.getElementById('glowToggleLabel').textContent = treeGlow ? 'Soft Glow' : 'Make It Glow';
+    });
+
+    // Mini Game ("Catch the Starlight")
+    const gameCanvas = document.getElementById('gameCanvas');
+    const gameCtx = gameCanvas.getContext('2d');
+    const gameOverlay = document.getElementById('gameOverlay');
+    const gameOverlayTitle = document.getElementById('gameOverlayTitle');
+    const gameOverlayDesc = document.getElementById('gameOverlayDesc');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const gameScoreEl = document.getElementById('gameScore');
+    const gameBestEl = document.getElementById('gameBest');
+    const gameTimeEl = document.getElementById('gameTime');
+
+    let gameW = 0;
+    let gameH = 0;
+    let gameRunning = false;
+    let gameScore = 0;
+    let gameBest = 0;
+    let gameTime = 30;
+    let gameTimerId = null;
+    let spawnAccumulator = 0;
+    let basketX = 0;
+    const drops = [];
+    const gameBursts = [];
+    const keys = { left: false, right: false };
+
+    function resizeGameCanvas() {
+      if (!gameCanvas) return;
+      const rect = gameCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      gameW = Math.max(1, rect.width);
+      gameH = Math.max(1, rect.height);
+      gameCanvas.width = Math.floor(gameW * dpr);
+      gameCanvas.height = Math.floor(gameH * dpr);
+      gameCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!basketX) basketX = gameW / 2;
+    }
+
+    function startGame() {
+      resizeGameCanvas();
+      drops.length = 0;
+      gameScore = 0;
+      gameTime = 30;
+      spawnAccumulator = 0;
+      basketX = gameW / 2;
+      gameRunning = true;
+      gameScoreEl.textContent = '0';
+      gameTimeEl.textContent = '30';
+      gameOverlay.classList.add('hidden');
+
+      clearInterval(gameTimerId);
+      gameTimerId = setInterval(() => {
+        gameTime--;
+        gameTimeEl.textContent = String(Math.max(0, gameTime));
+        if (gameTime <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      clearInterval(gameTimerId);
+      if (gameScore > gameBest) {
+        gameBest = gameScore;
+        gameBestEl.textContent = String(gameBest);
+      }
+      gameOverlayTitle.textContent = `Score: ${gameScore}`;
+      gameOverlayDesc.textContent = gameScore >= 10
+        ? 'Lovely catch! Ready for another round?'
+        : 'Nice try! Catch glowing stars and dodge dark drops.';
+      startGameBtn.textContent = 'Play Again';
+      gameOverlay.classList.remove('hidden');
+    }
+
+    function updateBasketFromPointer(clientX) {
+      const rect = gameCanvas.getBoundingClientRect();
+      basketX = Math.max(36, Math.min(gameW - 36, clientX - rect.left));
+    }
+
+    gameCanvas.addEventListener('mousemove', (e) => {
+      if (gameRunning) updateBasketFromPointer(e.clientX);
+    });
+    gameCanvas.addEventListener('touchmove', (e) => {
+      if (gameRunning && e.touches[0]) {
+        updateBasketFromPointer(e.touches[0].clientX);
+      }
+    }, { passive: true });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') keys.left = true;
+      if (e.key === 'ArrowRight') keys.right = true;
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') keys.left = false;
+      if (e.key === 'ArrowRight') keys.right = false;
+    });
+
+    startGameBtn.addEventListener('click', startGame);
+
+    function animateGame() {
+      if (gameW === 0 || gameH === 0) resizeGameCanvas();
+      gameCtx.clearRect(0, 0, gameW, gameH);
+
+      if (gameRunning) {
+        if (keys.left) basketX = Math.max(36, basketX - 6);
+        if (keys.right) basketX = Math.min(gameW - 36, basketX + 6);
+
+        spawnAccumulator += 1;
+        if (spawnAccumulator >= 28) {
+          spawnAccumulator = 0;
+          drops.push({
+            x: 24 + Math.random() * Math.max(20, gameW - 48),
+            y: -14,
+            speed: 2.2 + Math.random() * 2.1,
+            isCoal: Math.random() < 0.24
+          });
+        }
+
+        const basketY = gameH - 28;
+        for (let i = drops.length - 1; i >= 0; i--) {
+          const d = drops[i];
+          d.y += d.speed;
+
+          const hitX = Math.abs(d.x - basketX) < 38;
+          const hitY = d.y >= basketY - 12 && d.y <= basketY + 12;
+
+          if (hitX && hitY) {
+            if (d.isCoal) {
+              gameScore = Math.max(0, gameScore - 2);
+            } else {
+              gameScore += 1;
+              for (let k = 0; k < 10; k++) {
+                const ang = (Math.PI * 2 * k) / 10;
+                gameBursts.push({
+                  x: d.x,
+                  y: d.y,
+                  vx: Math.cos(ang) * (1.5 + Math.random() * 2),
+                  vy: Math.sin(ang) * (1.5 + Math.random() * 2),
+                  life: 1
+                });
+              }
+            }
+            gameScoreEl.textContent = String(gameScore);
+            drops.splice(i, 1);
+            continue;
+          }
+
+          // Draw falling star or coal drop
+          gameCtx.beginPath();
+          gameCtx.arc(d.x, d.y, d.isCoal ? 7.5 : 6.5, 0, Math.PI * 2);
+          gameCtx.fillStyle = d.isCoal
+            ? 'rgba(39, 39, 42, 0.92)'
+            : `rgba(${activeColor.rgb}, 0.95)`;
+          gameCtx.fill();
+
+          if (d.y > gameH + 20) {
+            drops.splice(i, 1);
+          }
+        }
+      }
+
+      // Draw catch burst particles
+      for (let i = gameBursts.length - 1; i >= 0; i--) {
+        const b = gameBursts[i];
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life -= 0.045;
+        if (b.life <= 0) {
+          gameBursts.splice(i, 1);
+          continue;
+        }
+        gameCtx.beginPath();
+        gameCtx.arc(b.x, b.y, 2.4, 0, Math.PI * 2);
+        gameCtx.fillStyle = `rgba(${activeColor.rgb}, ${b.life})`;
+        gameCtx.fill();
+      }
+
+      // Draw catcher bar
+      const barY = gameH - 28;
+      gameCtx.fillStyle = `rgba(${activeColor.rgb}, 0.9)`;
+      gameCtx.beginPath();
+      gameCtx.roundRect(basketX - 34, barY - 5, 68, 10, 999);
+      gameCtx.fill();
+
+      requestAnimationFrame(animateGame);
+    }
+
+    // Stage & Hub Navigation
+    const authGate = document.getElementById('authGate');
+    const authForm = document.getElementById('authForm');
+    const authEmailInput = document.getElementById('authEmailInput');
+    const authError = document.getElementById('authError');
+    const hubNav = document.getElementById('hubNav');
+    const entryModule = document.getElementById('entryModule');
+    const animationModule = document.getElementById('animationModule');
+    const coverCard = document.getElementById('coverCard');
+    const openedCard = document.getElementById('openedCard');
+    const gameModule = document.getElementById('gameModule');
+    const secretModule = document.getElementById('secretModule');
+    const openPersonalizeBtn = document.getElementById('openPersonalizeBtn');
+    const signOutBtn = document.getElementById('signOutBtn');
+    const colorEntryForm = document.getElementById('colorEntryForm');
+    const colorInput = document.getElementById('colorInput');
+    const reopenColorPickerBtn = document.getElementById('reopenColorPickerBtn');
+    const openCardBtn = document.getElementById('openCardBtn');
+    const replayBtn = document.getElementById('replayBtn');
+    const sendWishBtn = document.getElementById('sendWishBtn');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
+    const audioIconOff = document.getElementById('audioIconOff');
+    const audioIconOn = document.getElementById('audioIconOn');
+    const audioLabel = document.getElementById('audioLabel');
+
+    const allStages = [authGate, entryModule, animationModule, coverCard, openedCard, gameModule, secretModule];
+
+    function showStage(targetStage) {
+      allStages.forEach((stage) => {
+        if (!stage) return;
+        const isTarget = stage === targetStage;
+        stage.classList.toggle('stage-visible', isTarget);
+        stage.classList.toggle('stage-hidden', !isTarget);
+      });
+    }
+
+    function setHubVisibility(show) {
+      if (show) {
+        hubNav.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          hubNav.classList.remove('opacity-0', 'translate-y-2');
+        });
+      } else {
+        hubNav.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => {
+          if (hubNav.classList.contains('opacity-0')) {
+            hubNav.classList.add('hidden');
+          }
+        }, 250);
+      }
+    }
+
+    function setActiveModule(moduleName) {
+      document.querySelectorAll('.hub-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.module === moduleName);
+      });
+
+      if (moduleName === 'letter') {
+        openedCard.classList.add('card-opened');
+        showStage(openedCard);
+      } else if (moduleName === 'tree') {
+        showStage(animationModule);
+        resizeTreeCanvas();
+      } else if (moduleName === 'game') {
+        showStage(gameModule);
+        resizeGameCanvas();
+      } else if (moduleName === 'secret') {
+        showStage(secretModule);
+        renderSecretStep();
+      }
+    }
+
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = authEmailInput.value.trim().toLowerCase();
+      if (!ALLOWED_EMAILS.includes(email)) {
+        authError.textContent = 'Access denied for this email address.';
+        return;
+      }
+      currentUserEmail = email;
+      authError.textContent = '';
+      signOutBtn.classList.remove('hidden');
+      signOutBtn.classList.add('inline-flex');
+
+      if (currentUserEmail === ADMIN_EMAIL) {
+        openPersonalizeBtn.classList.remove('hidden');
+        openPersonalizeBtn.classList.add('inline-flex');
+      } else {
+        openPersonalizeBtn.classList.add('hidden');
+        openPersonalizeBtn.classList.remove('inline-flex');
+      }
+
+      setHubVisibility(false);
+      showStage(entryModule);
+    });
+
+    signOutBtn.addEventListener('click', () => {
+      currentUserEmail = '';
+      authEmailInput.value = '';
+      openPersonalizeBtn.classList.add('hidden');
+      openPersonalizeBtn.classList.remove('inline-flex');
+      signOutBtn.classList.add('hidden');
+      signOutBtn.classList.remove('inline-flex');
+      closeModal();
+      setHubVisibility(false);
+      showStage(authGate);
+    });
+
+    colorInput.addEventListener('input', () => {
+      applyThemeColor(colorInput.value, { updateInput: false });
+    });
+
+    document.querySelectorAll('.quick-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        applyThemeColor(chip.dataset.chip, { updateInput: true });
+      });
+    });
+
+    colorEntryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      applyThemeColor(colorInput.value || activeColorInputText, { updateInput: false });
+      initTreeParticles();
+      resizeTreeCanvas();
+      showStage(animationModule);
+    });
+
+    reopenColorPickerBtn.addEventListener('click', () => {
+      if (!currentUserEmail) return;
+      setHubVisibility(false);
+      showStage(entryModule);
+    });
+
+    document.getElementById('continueFromIntroBtn').addEventListener('click', () => {
+      showStage(coverCard);
+    });
+
+    document.getElementById('backToTreeBtn').addEventListener('click', () => {
+      showStage(animationModule);
+      resizeTreeCanvas();
+    });
+
+    openCardBtn.addEventListener('click', () => {
+      setHubVisibility(true);
+      setActiveModule('letter');
+      releaseWishBurst(w / 2, h / 2);
+    });
+
+    replayBtn.addEventListener('click', () => {
+      openedCard.classList.remove('card-opened');
+      void openedCard.offsetWidth;
+      openedCard.classList.add('card-opened');
+      releaseWishBurst(w / 2, h / 2);
+    });
+
+    sendWishBtn.addEventListener('click', (e) => {
+      releaseWishBurst(e.clientX || w / 2, e.clientY || h / 2);
+      showToast('Wish sent');
+    });
+
+    document.querySelectorAll('.hub-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setActiveModule(btn.dataset.module);
+      });
+    });
+
+    // Simple WebAudio Music Box Chime Toggle
+    let audioCtx = null;
+    let audioEnabled = false;
+    let chimeTimer = null;
+
+    function playChimeNote() {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25];
+        const freq = notes[Math.floor(Math.random() * notes.length)];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.03, audioCtx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 1.45);
+      } catch (e) {
+        // Ignore audio errors if blocked
+      }
+    }
+
+    audioToggleBtn.addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      audioIconOff.classList.toggle('hidden', audioEnabled);
+      audioIconOn.classList.toggle('hidden', !audioEnabled);
+      audioLabel.textContent = audioEnabled ? 'Sound On' : 'Sound Off';
+      clearInterval(chimeTimer);
+      if (audioEnabled) {
+        playChimeNote();
+        chimeTimer = setInterval(playChimeNote, 2400);
+      }
+    });
+
+    const secretForm = document.getElementById('secretForm');
+    const secretAnswerInput = document.getElementById('secretAnswerInput');
+    const secretHintText = document.getElementById('secretHintText');
+    const secretLockedView = document.getElementById('secretLockedView');
+    const secretUnlockedView = document.getElementById('secretUnlockedView');
+    const relockSecretBtn = document.getElementById('relockSecretBtn');
+    const navLockIcon = document.getElementById('navLockIcon');
+    const navUnlockIcon = document.getElementById('navUnlockIcon');
+
+    let wrongAttempts = [0, 0, 0];
+
+    secretForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const steps = getSecretSteps();
+      const current = steps[secretStep];
+      const attempt = secretAnswerInput.value.trim().toLowerCase();
+      const expected = current.a.trim().toLowerCase();
+
+      if (attempt && attempt === expected) {
+        secretHintText.textContent = '';
+        secretAnswerInput.value = '';
+        unlockedSteps[secretStep] = true;
+        viewingUnlockedNote = true;
+
+        if (unlockedSteps.every(Boolean)) {
+          navLockIcon.classList.add('hidden');
+          navUnlockIcon.classList.remove('hidden');
+        }
+
+        renderSecretStep();
+        releaseWishBurst(w / 2, h / 2);
+        showToast(secretStep === 2 ? 'Most important note unlocked!' : `Hidden note ${secretStep + 1} unlocked!`);
+      } else {
+        wrongAttempts[secretStep]++;
+        secretAnswerInput.classList.remove('shake');
+        void secretAnswerInput.offsetWidth;
+        secretAnswerInput.classList.add('shake');
+        const firstLetter = current.a.trim().charAt(0).toUpperCase();
+        secretHintText.textContent =
+          wrongAttempts[secretStep] >= 2
+            ? `Hint: It starts with "${firstLetter}" (${current.a.trim().length} letters).`
+            : 'Not quite — try again!';
+      }
+    });
+
+    nextQuestionBtn.addEventListener('click', () => {
+      secretHintText.textContent = '';
+      secretAnswerInput.value = '';
+      if (secretStep < 2) {
+        secretStep++;
+        viewingUnlockedNote = unlockedSteps[secretStep];
+      } else {
+        secretStep = 0;
+        viewingUnlockedNote = unlockedSteps[0];
+      }
+      renderSecretStep();
+    });
+
+    relockSecretBtn.addEventListener('click', () => {
+      secretStep = 0;
+      unlockedSteps = [false, false, false];
+      viewingUnlockedNote = false;
+      wrongAttempts = [0, 0, 0];
+      secretAnswerInput.value = '';
+      secretHintText.textContent = '';
+      navLockIcon.classList.remove('hidden');
+      navUnlockIcon.classList.add('hidden');
+      renderSecretStep();
+    });
+
+    // Modal handling
+    const modal = document.getElementById('personalizeModal');
+    const openModalBtn = document.getElementById('openPersonalizeBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const form = document.getElementById('personalizeForm');
+    const inputTo = document.getElementById('inputTo');
+    const inputMessage = document.getElementById('inputMessage');
+    const inputFrom = document.getElementById('inputFrom');
+    const inputSecretQ = document.getElementById('inputSecretQ');
+    const inputSecretA = document.getElementById('inputSecretA');
+    const inputSecretNote = document.getElementById('inputSecretNote');
+    const inputSecretQ2 = document.getElementById('inputSecretQ2');
+    const inputSecretA2 = document.getElementById('inputSecretA2');
+    const inputSecretNote2 = document.getElementById('inputSecretNote2');
+    const inputSecretQ3 = document.getElementById('inputSecretQ3');
+    const inputSecretA3 = document.getElementById('inputSecretA3');
+    const inputSecretNote3 = document.getElementById('inputSecretNote3');
+    const copyShareBtn = document.getElementById('copyShareBtn');
+    const qrCodeContainer = document.getElementById('qrCodeContainer');
+    const qrStatusText = document.getElementById('qrStatusText');
+    let qrInstance = null;
+
+    function renderQRCode() {
+      if (!qrCodeContainer || typeof QRCode === 'undefined') return;
+      qrCodeContainer.innerHTML = '';
+      const shareUrl = buildShareUrl();
+
+      // QRCode.js throws "code length overflow" when URLs with 1000+ word notes exceed capacity
+      if (shareUrl.length > 1800) {
+        qrCodeContainer.classList.add('hidden');
+        if (qrStatusText) {
+          qrStatusText.textContent =
+            'Your notes are too long for a QR code. Use "Copy Share Link" below to send the full message.';
+        }
+        return;
+      }
+
+      try {
+        qrCodeContainer.classList.remove('hidden');
+        qrInstance = new QRCode(qrCodeContainer, {
+          text: shareUrl,
+          width: 132,
+          height: 132,
+          colorDark: '#111114',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.L
+        });
+        if (qrStatusText) {
+          qrStatusText.textContent = 'Scan to open this exact customized card.';
+        }
+      } catch (err) {
+        qrCodeContainer.innerHTML = '';
+        qrCodeContainer.classList.add('hidden');
+        if (qrStatusText) {
+          qrStatusText.textContent =
+            'QR code could not fit this much text. Please use "Copy Share Link" instead.';
+        }
+      }
+    }
+
+    function openModal() {
+      if (currentUserEmail !== ADMIN_EMAIL) return;
+      inputTo.value = note.to;
+      inputMessage.value = note.message;
+      inputFrom.value = note.from;
+      inputSecretQ.value = note.secretQ;
+      inputSecretA.value = note.secretA;
+      inputSecretNote.value = note.secretNote;
+      inputSecretQ2.value = note.secretQ2;
+      inputSecretA2.value = note.secretA2;
+      inputSecretNote2.value = note.secretNote2;
+      inputSecretQ3.value = note.secretQ3;
+      inputSecretA3.value = note.secretA3;
+      inputSecretNote3.value = note.secretNote3;
+      renderQRCode();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    openModalBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    function saveInputs() {
+      note.to = inputTo.value.trim() || defaultNote.to;
+      note.message = inputMessage.value.trim() || defaultNote.message;
+      note.from = inputFrom.value.trim() || defaultNote.from;
+      note.secretQ = inputSecretQ.value.trim() || defaultNote.secretQ;
+      note.secretA = inputSecretA.value.trim() || defaultNote.secretA;
+      note.secretNote = inputSecretNote.value.trim() || defaultNote.secretNote;
+      note.secretQ2 = inputSecretQ2.value.trim() || defaultNote.secretQ2;
+      note.secretA2 = inputSecretA2.value.trim() || defaultNote.secretA2;
+      note.secretNote2 = inputSecretNote2.value.trim() || defaultNote.secretNote2;
+      note.secretQ3 = inputSecretQ3.value.trim() || defaultNote.secretQ3;
+      note.secretA3 = inputSecretA3.value.trim() || defaultNote.secretA3;
+      note.secretNote3 = inputSecretNote3.value.trim() || defaultNote.secretNote3;
+      renderNote();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveInputs();
+      renderQRCode();
+      showToast('Card updated & QR refreshed');
+    });
+
+    copyShareBtn.addEventListener('click', () => {
+      saveInputs();
+      renderQRCode();
+      copyToClipboard(buildShareUrl());
+    });
+
+    // Initialize
+    window.addEventListener('resize', () => {
+      resize();
+      resizeTreeCanvas();
+      resizeGameCanvas();
+    });
+    window.onload = () => {
+      applyThemeColor('crimson', { updateInput: false });
+      loadFromUrl();
+      initTreeParticles();
+      resize();
+      loop();
+      animateTree();
+      animateGame();
+    };
+  </script>
+</body>
+</html>
