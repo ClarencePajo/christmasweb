@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Merry Christmas — A Minimal Note</title>
+  <title>Holiday Greetings — A Minimal Note</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- QRCode.js for generating scannable share links -->
@@ -70,7 +70,7 @@
       transition: background-color 0.6s ease, color 0.6s ease;
     }
 
-    /* Subtle ambient radial glow tinted by her chosen color */
+    /* Subtle ambient radial glow tinted by chosen color */
     .ambient-glow {
       background:
         radial-gradient(circle at 50% 35%, var(--accent-glow) 0%, transparent 60%),
@@ -92,15 +92,6 @@
       -webkit-backdrop-filter: blur(16px);
       box-shadow: 0 24px 70px -24px rgba(0, 0, 0, 0.45);
       transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease, opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.5s ease;
-    }
-
-    /* Ultra-clean editorial card surface */
-    .editorial-card {
-      background-color: var(--card-bg);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: background-color 0.6s ease, border-color 0.6s ease, color 0.6s ease, opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* Theme-aware typography & surface helpers */
@@ -232,12 +223,17 @@
       transition: background-color 0.5s ease, color 0.5s ease, opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       opacity: 0.9;
     }
 
-    .btn-primary:active {
+    .btn-primary:active:not(:disabled) {
       transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-outline {
@@ -341,6 +337,17 @@
       border: 1px solid var(--border);
       transition: background-color 0.6s ease, border-color 0.6s ease;
     }
+
+    /* 10 -> 0 New Year transition pulse */
+    @keyframes countdownPop {
+      0% { opacity: 0; transform: scale(0.78); filter: blur(4px); }
+      35% { opacity: 1; transform: scale(1.06); filter: blur(0); }
+      100% { opacity: 0.25; transform: scale(0.94); filter: blur(1px); }
+    }
+
+    .countdown-num-pop {
+      animation: countdownPop 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body class="relative flex flex-col items-center justify-center min-h-screen px-4 py-14 sm:px-6">
@@ -348,7 +355,7 @@
   <!-- Subtle Dynamic Ambient Glow -->
   <div class="ambient-glow fixed inset-0 pointer-events-none z-0"></div>
 
-  <!-- Minimalist HTML5 Canvas for Falling Snow & Wish Particles -->
+  <!-- Minimalist HTML5 Canvas for Falling Snow, Sparkling Lights, Wishing Dandelions & Wish Particles -->
   <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
   <!-- Minimal Top Header Bar (Ambient Controls) -->
@@ -431,6 +438,9 @@
       <button type="button" data-module="tree" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
         <span>Tree</span>
       </button>
+      <button type="button" data-module="newyear" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
+        <span>New Year</span>
+      </button>
       <button type="button" data-module="game" class="hub-btn flex-1 rounded-full px-3 py-2 text-[11px] tracking-[0.08em] uppercase whitespace-nowrap flex items-center justify-center gap-1.5">
         <span>Mini Game</span>
       </button>
@@ -448,7 +458,7 @@
     <!-- STATE 0: Interactive Free-Text Color Entry Module -->
     <section id="entryModule" class="stage stage-hidden editorial-card w-full px-8 py-12 sm:px-11 sm:py-14 text-center rounded-sm">
       <p class="text-[10px] tracking-[0.28em] uppercase theme-subtle mb-8">
-        A Quiet Note · Dec 2026
+        Holiday Greetings · Dec 2026
       </p>
 
       <h1 class="font-serif italic text-3xl sm:text-4xl font-normal leading-[1.2] theme-text mb-2.5">
@@ -525,7 +535,7 @@
       </form>
     </section>
 
-    <!-- STATE 0.5: Intro Starlight Tree Animation (shown right after choosing a color) -->
+    <!-- STATE 0.5 / MODULE 2: Starlight Tree Animation -->
     <section id="animationModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 lg:p-9 rounded-sm">
       <div class="flex items-center justify-between mb-4">
         <div>
@@ -558,63 +568,11 @@
       </div>
     </section>
 
-    <!-- MODULE 2: Interactive Christmas Tree Animation -->
-    <section id="animationModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 rounded-sm">
-      <div class="flex items-center justify-between mb-4">
-        <div>
-          <p class="text-[10px] tracking-[0.24em] uppercase theme-subtle">Module 02</p>
-          <h2 class="font-serif italic text-2xl sm:text-3xl theme-text">Starlight Tree</h2>
-        </div>
-        <span class="text-[10px] tracking-[0.14em] uppercase theme-subtle">Tap canvas for sparkles</span>
-      </div>
-
-          <!-- Live Parse Feedback Label -->
-          <div class="flex items-center justify-between px-2 mt-2.5 min-h-[16px]">
-            <span id="colorFeedback" class="text-[11px] font-light text-ivory/45 transition-colors">
-              Type any color name or hex code
-            </span>
-            <span id="colorHexBadge" class="text-[10px] tracking-widest uppercase font-mono text-ivory/35">
-              #c84b4b
-            </span>
-          </div>
-        </div>
-
-        <!-- 4 Quick-Pick Suggestion Chips -->
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-1" role="group" aria-label="Quick color suggestions">
-          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Crimson" style="--chip-color: #dc2626;">
-            <span class="w-2 h-2 rounded-full bg-[#dc2626]"></span>
-            <span>Crimson</span>
-          </button>
-          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Pine Green" style="--chip-color: #15803d;">
-            <span class="w-2 h-2 rounded-full bg-[#15803d]"></span>
-            <span>Pine Green</span>
-          </button>
-          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Frost Blue" style="--chip-color: #38bdf8;">
-            <span class="w-2 h-2 rounded-full bg-[#38bdf8]"></span>
-            <span>Frost Blue</span>
-          </button>
-          <button type="button" class="quick-chip rounded-full px-3 py-1.5 flex items-center gap-2 text-[11px] text-ivory/75 cursor-pointer" data-chip="Crisp White" style="--chip-color: #f5f5f5;">
-            <span class="w-2 h-2 rounded-full bg-[#f5f5f5]"></span>
-            <span>Crisp White</span>
-          </button>
-        </div>
-
-        <!-- Continue Button -->
-        <div class="pt-3 text-center">
-          <button type="submit"
-            class="btn-primary w-full inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full text-xs font-medium tracking-[0.14em] uppercase cursor-pointer">
-            <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
-            <span>Continue</span>
-          </button>
-        </div>
-      </form>
-    </section>
-
-    <!-- STATE 1: Minimal Monochrome Cover / Envelope -->
+    <!-- STATE 1: Minimal Cover / Envelope with New Year 2027 Countdown Gate -->
     <section id="coverCard" class="stage stage-hidden editorial-card w-full px-8 py-12 sm:px-12 sm:py-16 text-center rounded-sm">
       <!-- Top date metadata -->
-      <p class="text-[10px] tracking-[0.28em] uppercase text-ivory/45 mb-10">
-        December 25, 2026
+      <p class="text-[10px] tracking-[0.28em] uppercase text-ivory/45 mb-8">
+        Holiday Greetings · 2026 / 2027
       </p>
 
       <!-- Tiny geometric ornament in active chosen color -->
@@ -626,19 +584,50 @@
 
       <!-- Recipient Preview -->
       <p class="text-[11px] tracking-[0.18em] uppercase text-ivory/40 mb-2">For</p>
-      <h1 id="coverRecipient" class="font-serif italic text-4xl sm:text-5xl font-normal tracking-tight text-ivory mb-10">
-        Someone Special
+      <h1 id="coverRecipient" class="font-serif italic text-5xl sm:text-6xl font-normal tracking-normal text-ivory mb-8">
+        SCR
       </h1>
 
-      <!-- Crisp Open Card Button -->
+      <!-- Minimal New Year 2027 Countdown -->
+      <div id="countdownWrap" class="mb-8 max-w-[300px] mx-auto">
+        <p id="countdownLabel" class="text-[10px] tracking-[0.22em] uppercase theme-subtle mb-3">
+          Unlocks in
+        </p>
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="rounded-sm border border-[var(--border)] bg-[var(--chip-bg)] py-2 px-1">
+            <span id="cdDays" class="block font-serif text-2xl theme-text leading-none">00</span>
+            <span class="block text-[9px] uppercase tracking-[0.16em] theme-subtle mt-1">Days</span>
+          </div>
+          <div class="rounded-sm border border-[var(--border)] bg-[var(--chip-bg)] py-2 px-1">
+            <span id="cdHours" class="block font-serif text-2xl theme-text leading-none">00</span>
+            <span class="block text-[9px] uppercase tracking-[0.16em] theme-subtle mt-1">Hrs</span>
+          </div>
+          <div class="rounded-sm border border-[var(--border)] bg-[var(--chip-bg)] py-2 px-1">
+            <span id="cdMins" class="block font-serif text-2xl theme-text leading-none">00</span>
+            <span class="block text-[9px] uppercase tracking-[0.16em] theme-subtle mt-1">Min</span>
+          </div>
+          <div class="rounded-sm border border-[var(--border)] bg-[var(--chip-bg)] py-2 px-1">
+            <span id="cdSecs" class="block font-serif text-2xl accent-text leading-none">00</span>
+            <span class="block text-[9px] uppercase tracking-[0.16em] theme-subtle mt-1">Sec</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Crisp Open Card Button (locked until countdown ends or preview unlock clicked) -->
       <div class="flex flex-col items-center gap-3">
-        <button id="openCardBtn" type="button"
+        <button id="openCardBtn" type="button" disabled
           class="btn-primary inline-flex items-center gap-3 px-7 py-3 rounded-full text-xs font-medium tracking-[0.12em] uppercase cursor-pointer">
           <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
-          <span>Open Your Card</span>
+          <span id="openCardBtnLabel">Locked Until 2027</span>
         </button>
+
+        <button id="previewUnlockBtn" type="button"
+          class="text-[10px] tracking-[0.16em] uppercase theme-subtle hover:text-[var(--text-main)] transition-colors cursor-pointer underline underline-offset-4 decoration-[var(--border-strong)]">
+          Preview Unlock
+        </button>
+
         <button id="backToTreeBtn" type="button"
-          class="text-[11px] tracking-[0.12em] uppercase theme-subtle hover:text-[var(--text-main)] transition-colors cursor-pointer">
+          class="text-[11px] tracking-[0.12em] uppercase theme-subtle hover:text-[var(--text-main)] transition-colors cursor-pointer mt-1">
           ← Back to Tree
         </button>
       </div>
@@ -652,8 +641,8 @@
       </div>
 
       <p class="reveal-item delay-2 text-[11px] tracking-[0.18em] uppercase theme-subtle mb-1">Dear</p>
-      <h2 id="displayTo" class="reveal-item delay-2 font-serif italic text-3xl sm:text-4xl font-normal theme-text mb-6">
-        Someone Special
+      <h2 id="displayTo" class="reveal-item delay-2 font-serif italic text-4xl sm:text-5xl font-normal theme-text mb-6">
+        SCR
       </h2>
 
       <div class="reveal-item delay-3 hairline mb-6"></div>
@@ -665,7 +654,7 @@
       <div class="reveal-item delay-4 mt-8 pt-5 border-t border-[var(--border)] flex flex-wrap items-end justify-between gap-4">
         <div>
           <p class="text-[10px] tracking-[0.18em] uppercase theme-subtle mb-1">With warmth,</p>
-          <p id="displayFrom" class="font-serif italic text-2xl theme-text">Me</p>
+          <p id="displayFrom" class="font-serif italic text-2xl theme-text">-jap</p>
         </div>
 
         <div class="flex items-center gap-2">
@@ -681,30 +670,52 @@
       </div>
     </section>
 
-    <!-- MODULE 2: Interactive Christmas Tree Animation -->
-    <section id="animationModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 rounded-sm">
-      <div class="flex items-center justify-between mb-4">
+    <!-- MODULE: New Year 2027 Greeting & Fireworks Canvas -->
+    <section id="newYearModule" class="stage stage-hidden editorial-card w-full p-5 sm:p-7 lg:p-9 rounded-sm">
+      <div class="flex flex-wrap items-end justify-between mb-4 gap-3">
         <div>
-          <p class="text-[10px] tracking-[0.24em] uppercase text-ivory/40">Module 02</p>
-          <h2 class="font-serif italic text-2xl sm:text-3xl text-ivory">Starlight Tree</h2>
+          <p class="text-[10px] tracking-[0.24em] uppercase theme-subtle">Holiday Greetings</p>
+          <h2 class="font-serif italic text-2xl sm:text-3xl theme-text">Happy New Year 2027</h2>
         </div>
-        <span class="text-[10px] tracking-[0.14em] uppercase text-ivory/40">Tap canvas for sparkles</span>
+        <span class="text-[10px] tracking-[0.14em] uppercase theme-subtle">Tap sky for fireworks</span>
       </div>
 
-      <div class="canvas-frame relative w-full h-[320px] sm:h-[360px] rounded-sm overflow-hidden">
-        <canvas id="treeCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+      <div class="canvas-frame relative w-full h-[300px] sm:h-[360px] lg:h-[400px] rounded-sm overflow-hidden">
+        <canvas id="fireworksCanvas" class="w-full h-full block cursor-crosshair"></canvas>
+      </div>
+
+      <div class="mt-4 p-4 rounded-sm border border-[var(--border)] bg-[var(--chip-bg)]">
+        <p class="text-[10px] tracking-[0.22em] uppercase accent-text mb-1.5">Separate New Year Greeting</p>
+        <p id="separateNewYearGreeting" class="font-serif italic text-xl sm:text-2xl theme-text leading-snug mb-1.5">
+          Happy New Year 2027, SCR — may every quiet step this year lead you closer to peace, warmth, and everything you’ve been hoping for.
+        </p>
+        <p class="text-xs font-light theme-muted leading-relaxed">
+          Wishing you a calm, bright, and joyful year ahead—filled with quiet peace, good memories, and new beginnings.
+        </p>
       </div>
 
       <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
-        <button id="replayTreeBtn" type="button"
-          class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
-          Replay Tree
-        </button>
-        <button id="glowToggleBtn" type="button"
-          class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] inline-flex items-center gap-2 cursor-pointer">
-          <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
-          <span id="glowToggleLabel">Make It Glow</span>
-        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="launchFireworksBtn" type="button"
+            class="btn-primary rounded-full px-5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] cursor-pointer inline-flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full accent-bg"></span>
+            <span>Launch Fireworks</span>
+          </button>
+          <button id="spellScrFireworksBtn" type="button"
+            class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
+            Spell SCR
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="replayCountdownBtn" type="button"
+            class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
+            10 → 0 Transition
+          </button>
+          <button id="autoFireworksBtn" type="button"
+            class="btn-outline rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] cursor-pointer">
+            Auto: On
+          </button>
+        </div>
       </div>
     </section>
 
@@ -752,17 +763,20 @@
 
         <p class="text-[10px] tracking-[0.26em] uppercase theme-subtle mb-3">Module 04 · Locked</p>
         <div class="flex items-center justify-center gap-2 mb-3">
-          <span id="secretStepBadge" class="text-[10px] tracking-[0.2em] uppercase accent-text">Question 1 of 3</span>
+          <span id="secretStepBadge" class="text-[10px] tracking-[0.2em] uppercase accent-text">Question 1 of 6</span>
           <span class="theme-subtle">·</span>
           <div class="flex items-center gap-1.5" aria-hidden="true">
             <span id="stepDot1" class="w-2 h-2 rounded-full accent-bg"></span>
             <span id="stepDot2" class="w-2 h-2 rounded-full border border-[var(--border-strong)]"></span>
             <span id="stepDot3" class="w-2 h-2 rounded-full border border-[var(--border-strong)]"></span>
+            <span id="stepDot4" class="w-2 h-2 rounded-full border border-[var(--border-strong)]"></span>
+            <span id="stepDot5" class="w-2 h-2 rounded-full border border-[var(--border-strong)]"></span>
+            <span id="stepDot6" class="w-2 h-2 rounded-full border border-[var(--border-strong)]"></span>
           </div>
         </div>
         <h2 class="font-serif italic text-3xl theme-text mb-4">Secret Note</h2>
-        <p id="secretQuestionText" class="text-sm font-light theme-muted leading-relaxed mb-7 max-w-[340px] mx-auto">
-          What month do we celebrate Christmas?
+        <p id="secretQuestionText" class="text-sm font-light theme-muted leading-relaxed mb-7 max-w-[360px] mx-auto">
+          Which month did we first talk?
         </p>
 
         <form id="secretForm" class="max-w-[300px] mx-auto space-y-3">
@@ -818,7 +832,7 @@
   <!-- Minimal Footer Caption -->
   <footer class="relative z-10 mt-10 text-center">
     <p class="text-[10px] tracking-[0.22em] uppercase theme-subtle opacity-75">
-      Season’s Greetings
+      Holiday Greetings
     </p>
   </footer>
 
@@ -869,7 +883,7 @@
               </div>
               <div>
                 <label for="inputSecretA" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Answer 1</label>
-                <input id="inputSecretA" type="text" maxlength="60" placeholder="e.g. December"
+                <input id="inputSecretA" type="text" maxlength="60" placeholder="e.g. November"
                   class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
               </div>
             </div>
@@ -890,7 +904,7 @@
               </div>
               <div>
                 <label for="inputSecretA2" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Answer 2</label>
-                <input id="inputSecretA2" type="text" maxlength="60" placeholder="e.g. Star"
+                <input id="inputSecretA2" type="text" maxlength="60" placeholder="e.g. Hamster"
                   class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
               </div>
             </div>
@@ -911,7 +925,7 @@
               </div>
               <div>
                 <label for="inputSecretA3" class="block text-[11px] uppercase tracking-[0.14em] theme-subtle mb-1">Answer 3</label>
-                <input id="inputSecretA3" type="text" maxlength="60" placeholder="e.g. Always"
+                <input id="inputSecretA3" type="text" maxlength="60" placeholder="e.g. Memory"
                   class="theme-input w-full px-3.5 py-2 text-sm rounded-sm" />
               </div>
             </div>
@@ -951,6 +965,40 @@
   <!-- Minimal Toast Notification -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden theme-surface theme-text rounded-full px-5 py-2 text-xs tracking-wide">
     Wish sent
+  </div>
+
+  <!-- Christmas-to-New-Year 10 -> 0 Transition Overlay -->
+  <div id="newYearTransitionOverlay"
+    class="fixed inset-0 z-50 hidden flex-col items-center justify-center px-6 text-center bg-black/85 backdrop-blur-md">
+    <canvas id="transitionFireworksCanvas" class="fixed inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div class="relative z-10 max-w-md w-full flex flex-col items-center">
+      <p id="transitionKicker" class="text-[10px] tracking-[0.32em] uppercase theme-subtle mb-4">
+        From Christmas to 2027
+      </p>
+
+      <div id="transitionNumber" class="font-serif italic text-7xl sm:text-8xl theme-text leading-none mb-4">
+        10
+      </div>
+
+      <h2 id="transitionHeadline" class="font-serif italic text-2xl sm:text-3xl accent-text mb-2">
+        Counting down to New Year
+      </h2>
+      <p id="transitionSub" class="text-xs font-light theme-muted mb-8">
+        Wishing dandelions &amp; starlight gathering for SCR
+      </p>
+
+      <div class="flex items-center gap-3">
+        <button id="skipTransitionBtn" type="button"
+          class="btn-outline rounded-full px-5 py-2 text-[11px] uppercase tracking-[0.14em] cursor-pointer">
+          Skip
+        </button>
+        <button id="enterLetterFromTransitionBtn" type="button"
+          class="btn-primary hidden rounded-full px-6 py-2 text-[11px] font-medium uppercase tracking-[0.14em] cursor-pointer">
+          Read Letter
+        </button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1032,7 +1080,6 @@
         return parseToRgbObject(customColorDictionary[cleaned], cleaned);
       }
 
-      // Check valid hex or CSS color name via browser option style parser
       const probe = new Option().style;
       probe.color = '';
       probe.color = cleaned;
@@ -1040,7 +1087,6 @@
         return parseToRgbObject(probe.color, cleaned);
       }
 
-      // Allow bare hex codes without leading '#'
       if (/^[0-9a-f]{3}([0-9a-f]{3})?$/i.test(cleaned)) {
         return parseToRgbObject('#' + cleaned, '#' + cleaned);
       }
@@ -1075,17 +1121,14 @@
       const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
       const hsl = rgbToHsl(r, g, b);
 
-      // Relative luminance check to guarantee high contrast
       const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       const isVeryDark = luminance < 0.16;
 
-      // Detect explicitly light minimalist themes (white, cream, ivory, off-white, pearl, snow, very high luminance)
       const lightKeywords = ['white', 'cream', 'ivory', 'snow', 'pearl', 'off white', 'champagne', 'alabaster', 'linen'];
       const isLightTheme =
         lightKeywords.some(k => labelName === k || labelName.includes(k)) ||
         (luminance > 0.84 && hsl.s < 28);
 
-      // Lift very dark colors (like "black") to a refined luminous silver-white for accents
       const displayRgb = isVeryDark
         ? { r: 212, g: 212, b: 216 }
         : { r, g, b };
@@ -1102,7 +1145,6 @@
       };
     }
 
-    // Active Theme State
     let activeColor = resolveColor('crimson');
     let activeColorInputText = 'Crimson';
 
@@ -1130,7 +1172,6 @@
       const surfSat = Math.min(s, 36);
 
       if (parsed.isLightTheme) {
-        // Airy minimalist light mode derived from the entered light color
         const bgLight = Math.max(93, Math.min(98, parsed.hsl.l));
         root.setProperty('--bg', `hsl(${h}, ${Math.min(s, 28)}%, ${bgLight}%)`);
         root.setProperty('--surface', `hsla(${h}, ${Math.min(s, 24)}%, 100%, 0.92)`);
@@ -1151,7 +1192,6 @@
         root.setProperty('--accent-soft', `rgba(18, 18, 22, 0.08)`);
         root.setProperty('--accent-glow', `hsla(${h}, ${Math.min(s, 45)}%, 75%, 0.35)`);
       } else {
-        // Deep, rich, tinted dark minimalist mode matching the user's exact hue
         const baseLight = parsed.isVeryDark ? 5 : 7;
         const surfLight = parsed.isVeryDark ? 9 : 11;
         root.setProperty('--bg', `hsl(${h}, ${bgSat}%, ${baseLight}%)`);
@@ -1184,12 +1224,10 @@
         colorInput.value = rawText.trim();
       }
 
-      // Update header dot active states
       document.querySelectorAll('.accent-dot').forEach(dot => {
         dot.setAttribute('aria-pressed', dot.dataset.preset === parsed.label ? 'true' : 'false');
       });
 
-      // Keep legacy Tailwind text-ivory/border-white classes readable on light themes
       const isLight = parsed.isLightTheme;
       document.querySelectorAll('#coverCard, #openedCard').forEach(card => {
         card.querySelectorAll('.text-ivory').forEach(el => {
@@ -1206,7 +1244,6 @@
       return true;
     }
 
-    // Header preset dot clicks
     document.querySelectorAll('.accent-dot').forEach(btn => {
       btn.addEventListener('click', () => {
         applyThemeColor(btn.dataset.preset, { updateInput: true });
@@ -1217,27 +1254,39 @@
     // 2. Content State & URL Query Parameters
     // =========================================================
     const defaultNote = {
-      to: 'Someone Special',
+      to: 'SCR',
       message:
-        'To someone who made this year a whole lot brighter—even though we’ve only known each other for a short time, it’s rare to meet someone who is so easy to talk to right away. Honestly, getting to know you these past few months ended up being one of the best parts of the end of my year. Thank you for being so genuinely kind, for the calm vibe you always bring, and for the good energy you share every single time we talk.\n\nWishing you plenty of warmth, peace, and happiness this Christmas. I hope you get to enjoy slow mornings, zero stress, and lots of real laughter with the people closest to you. Wishing you all the best and a great year ahead—and I’m definitely looking forward to catching up more and getting to know you better once the new year starts!',
-      from: 'Me',
+        'To someone who made this year a whole lot brighter—even though we’ve only known each other for a short time, it’s rare to meet someone who is so easy to talk to right away. Honestly, getting to know you these past few months ended up being one of the best parts of the end of my year. Thank you for being so genuinely kind, for the calm vibe you always bring, and for the good energy you share every single time we talk.\n\nWishing you plenty of warmth, peace, and happiness this holiday season. I hope you get to enjoy slow mornings, zero stress, and lots of real laughter with the people closest to you. Wishing you all the best and a great New Year 2027 ahead—and I’m definitely looking forward to catching up more and getting to know you better once the new year starts!',
+      from: '-jap',
       secretQ: 'Which month did we first talk?',
       secretA: 'November',
       secretNote:
         'Note 1: You unlocked the first door. Thank you for the quiet moments that never feel awkward, the calm energy you carry, and the genuine kindness you bring into my days. A small beginning, yet one I already appreciate more than you know.',
-      secretQ2: 'What was it that I used to call you? Christmas tree?',
+      secretQ2: 'What was it that I used to call you?',
       secretA2: 'Hamster',
       secretNote2:
         'Note 2: A small reminder to keep taking care of yourself—you deserve calm days, peaceful moments, and all the good things ahead. Seeing the quiet, genuine way you show up makes it easy to hope that everything goes well for you. Take things one slow step at a time.',
-      secretQ3: 'I am written forward, yet I can only be understood backward. I collect every step you take, turning fleeting moments into permanent ink without ever letting you...',
+      secretQ3: 'I am written forward, yet I can only be understood backward. I collect every step you take, turning fleeting moments into permanent ink without ever letting you erase a page. You carry me everywhere you go, and though I grow heavier with every passing year, I am the only compass that shows you how far you have come. What am I?',
       secretA3: 'Memory',
       secretNote3:
-        'Most Important Note: No matter how busy life gets or how far the seasons move, you are deeply valued, respected, and never forgotten. The everyday talks, the random stories, the small laughs, and all the simple memories we’ve made so far are things I truly appreciate and hold close. Sometimes the best connections happen quietly without us even realizing it at first, and looking back, getting to know you has easily become one of my favorite things this year. No matter what happens down the road, I’ll always carry those good moments with me and be thankful for the kindness and steady warmth you brought into my days.\n\nSince this is the final note, I didn’t want to hold back—I just want to be completely honest with you. Over time, I’ve really come to admire who you are and like you a lot more than I ever planned. You have this effortless way of making everything feel lighter and more comfortable, and you’ve genuinely become someone I look forward to talking to every single day. There is zero pressure on your end, and I completely respect whatever pace feels right for you. Knowing and appreciating you as you are is already a gift, but I’d really love to keep spending time together, making new memories, and seeing where this takes us in the new year.'
+        'Most Important Note: No matter how busy life gets or how far the seasons move, you are deeply valued, respected, and never forgotten. The everyday talks, the random stories, the small laughs, and all the simple memories we’ve made so far are things I truly appreciate and hold close. Sometimes the best connections happen quietly without us even realizing it at first, and looking back, getting to know you has easily become one of my favorite things this year. No matter what happens down the road, I’ll always carry those good moments with me and be thankful for the kindness and steady warmth you brought into my days.\n\nSince this is the final note, I didn’t want to hold back—I just want to be completely honest with you. Over time, I’ve really come to admire who you are and like you a lot more than I ever planned. You have this effortless way of making everything feel lighter and more comfortable, and you’ve genuinely become someone I look forward to talking to every single day. There is zero pressure on your end, and I completely respect whatever pace feels right for you. Knowing and appreciating you as you are is already a gift, but I’d really love to keep spending time together, making new memories, and seeing where this takes us in the new year.',
+      secretQ4: 'New Year Riddle I: I arrive with the chime of midnight yet I have no hands to carry it. I erase nothing, yet I turn every regret into a blank margin. What am I?',
+      secretA4: 'Dawn',
+      secretNote4:
+        'New Year Depth IV: Entering 2027, it isn’t just the calendar turning—it’s the quiet realization that some people don’t need years of history to feel familiar. Even in the brief span of our conversations, you left an imprint that felt steady rather than fleeting.',
+      secretQ5: 'New Year Riddle II: Two mirrors face each other across a dark room; neither holds the light alone, yet together they multiply it forever. What do they hold?',
+      secretA5: 'Reflection',
+      secretNote5:
+        'New Year Depth V: The deeper I look at how this year ended, the clearer it is that genuine warmth is rare. I don’t expect grand promises at midnight—only the honesty of admitting that talking to you has become one of the truest anchors in my days.',
+      secretQ6: 'New Year Riddle III: I am the vow spoken without a sound when a chapter closes—not a demand to stay, only a lantern left burning in case you look back. What am I?',
+      secretA6: 'Devotion',
+      secretNote6:
+        'New Year Depth VI (Final): If this new year asks what mattered most, my answer is simple and unguarded: you. Not as a resolution to chase, and never as a weight to carry—just someone I care for deeply, respect completely, and would gladly walk beside into every season ahead.'
     };
 
     let note = { ...defaultNote };
-    let secretStep = 0; // 0 = Q1, 1 = Q2, 2 = Q3 (final most important note)
-    let unlockedSteps = [false, false, false];
+    let secretStep = 0;
+    let unlockedSteps = [false, false, false, false, false, false];
     let viewingUnlockedNote = false;
 
     const coverRecipient = document.getElementById('coverRecipient');
@@ -1256,25 +1305,35 @@
     const stepDots = [
       document.getElementById('stepDot1'),
       document.getElementById('stepDot2'),
-      document.getElementById('stepDot3')
+      document.getElementById('stepDot3'),
+      document.getElementById('stepDot4'),
+      document.getElementById('stepDot5'),
+      document.getElementById('stepDot6')
     ];
 
     function getSecretSteps() {
       return [
         { q: note.secretQ, a: note.secretA, n: note.secretNote },
         { q: note.secretQ2, a: note.secretA2, n: note.secretNote2 },
-        { q: note.secretQ3, a: note.secretA3, n: note.secretNote3 }
+        { q: note.secretQ3, a: note.secretA3, n: note.secretNote3 },
+        { q: note.secretQ4, a: note.secretA4, n: note.secretNote4 },
+        { q: note.secretQ5, a: note.secretA5, n: note.secretNote5 },
+        { q: note.secretQ6, a: note.secretA6, n: note.secretNote6 }
       ];
     }
 
     function renderSecretStep() {
       const steps = getSecretSteps();
+      const totalSteps = steps.length;
       const current = steps[secretStep] || steps[0];
-      const isFinal = secretStep === 2;
+      const isFinal = secretStep === totalSteps - 1;
+      const isNewYearTier = secretStep >= 3;
 
       secretStepBadge.textContent = isFinal
-        ? 'Question 3 of 3 · Final'
-        : `Question ${secretStep + 1} of 3`;
+        ? `Question ${secretStep + 1} of ${totalSteps} · Deepest`
+        : isNewYearTier
+          ? `Question ${secretStep + 1} of ${totalSteps} · New Year`
+          : `Question ${secretStep + 1} of ${totalSteps}`;
       secretQuestionText.textContent = current.q;
       secretSubmitBtn.textContent = isFinal ? 'Unlock Final Note' : `Unlock Note ${secretStep + 1}`;
 
@@ -1289,14 +1348,16 @@
         secretLockedView.classList.add('hidden');
         secretUnlockedView.classList.remove('hidden');
         secretUnlockedLabel.textContent = isFinal
-          ? 'Most Important Note Unlocked'
+          ? 'Deepest New Year Note Unlocked'
           : `Note ${secretStep + 1} Unlocked`;
-        secretUnlockedSub.textContent = `Question ${secretStep + 1} of 3`;
+        secretUnlockedSub.textContent = `Question ${secretStep + 1} of ${totalSteps}`;
         secretNoteHeading.textContent = isFinal
-          ? 'The Most Important Note'
-          : `Hidden Note ${secretStep + 1}`;
+          ? 'The Deepest Note'
+          : isNewYearTier
+            ? `New Year Note ${secretStep - 2}`
+            : `Hidden Note ${secretStep + 1}`;
         secretFooterCaption.textContent = isFinal
-          ? 'Saved for you · Most important'
+          ? 'Saved for 2027 · Deepest note'
           : 'Always cheering for you';
 
         secretNoteDisplay.innerHTML = '';
@@ -1308,7 +1369,7 @@
           secretNoteDisplay.appendChild(p);
         });
 
-        nextQuestionBtn.textContent = isFinal ? 'Review From Note 1' : `Next Question (${secretStep + 2}/3)`;
+        nextQuestionBtn.textContent = isFinal ? 'Review From Note 1' : `Next Question (${secretStep + 2}/${totalSteps})`;
       } else {
         secretUnlockedView.classList.add('hidden');
         secretLockedView.classList.remove('hidden');
@@ -1418,19 +1479,84 @@
     }
 
     // =========================================================
-    // 8. Module 4: Secret Note (3 Sequential Questions + Notes)
+    // 3. Access Control & Ambient Snow / Sparkling Lights / Wishing Dandelions
     // =========================================================
     const ADMIN_EMAIL = 'josephojap@gmail.com';
-    const ALLOWED_EMAILS = [ADMIN_EMAIL, 'rodriguezstephanieclarianne@gmail.com'];
+    const ALLOWED_EMAILS = [ADMIN_EMAIL];
     let currentUserEmail = '';
 
-    // Snow & Wish Burst Canvas
     const snowCanvas = document.getElementById('snowCanvas');
     const snowCtx = snowCanvas.getContext('2d');
     let w = 0;
     let h = 0;
     const snowflakes = [];
+    const sparkles = [];
+    const dandelions = [];
     const wishParticles = [];
+
+    function createDandelion(x, y, isBurst = false) {
+      return {
+        x: x !== undefined ? x : Math.random() * w,
+        y: y !== undefined ? y : h + 15 + Math.random() * 40,
+        vx: isBurst ? (Math.random() - 0.5) * 1.8 : 0.15 + Math.random() * 0.35,
+        vy: isBurst ? -(0.9 + Math.random() * 1.6) : -(0.28 + Math.random() * 0.42),
+        size: 4.5 + Math.random() * 4.5,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.012 + Math.random() * 0.016,
+        alpha: isBurst ? 0.9 : 0.25 + Math.random() * 0.35,
+        decay: isBurst ? 0.0055 + Math.random() * 0.004 : 0,
+        isGold: Math.random() < 0.4
+      };
+    }
+
+    function drawDandelion(ctx, d, isLight) {
+      ctx.save();
+      ctx.translate(d.x, d.y);
+      ctx.rotate(Math.sin(d.swayPhase) * 0.22);
+      ctx.globalAlpha = Math.max(0, Math.min(1, d.alpha));
+
+      const color = isLight
+        ? `rgba(30, 30, 38, 0.65)`
+        : d.isGold
+          ? `rgba(252, 224, 150, 0.9)`
+          : `rgba(245, 245, 247, 0.85)`;
+
+      // Delicate stem
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, d.size * 1.45);
+      ctx.stroke();
+
+      // Tiny glowing seed core
+      ctx.fillStyle = d.isGold ? `rgba(252, 224, 150, 0.95)` : `rgba(${activeColor.rgb}, 0.85)`;
+      ctx.beginPath();
+      ctx.arc(0, d.size * 1.45, 1.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Parachute rays
+      for (let i = -3; i <= 3; i++) {
+        const ang = -Math.PI / 2 + i * 0.28;
+        const rx = Math.cos(ang) * d.size;
+        const ry = Math.sin(ang) * d.size;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(rx, ry);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(rx, ry, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function releaseDandelionCluster(originX = w / 2, originY = h * 0.65, count = 8) {
+      for (let i = 0; i < count; i++) {
+        dandelions.push(createDandelion(originX + (Math.random() - 0.5) * 32, originY + (Math.random() - 0.5) * 20, true));
+      }
+    }
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1441,15 +1567,33 @@
       snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       if (snowflakes.length === 0) {
-        for (let i = 0; i < 42; i++) {
+        for (let i = 0; i < 36; i++) {
           snowflakes.push({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: 0.9 + Math.random() * 2.1,
-            speedY: 0.35 + Math.random() * 0.85,
-            drift: (Math.random() - 0.5) * 0.45,
-            alpha: 0.18 + Math.random() * 0.45
+            r: 0.9 + Math.random() * 2.0,
+            speedY: 0.3 + Math.random() * 0.75,
+            drift: (Math.random() - 0.5) * 0.4,
+            alpha: 0.16 + Math.random() * 0.4
           });
+        }
+      }
+      if (sparkles.length === 0) {
+        for (let i = 0; i < 28; i++) {
+          sparkles.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.9 + Math.random() * 1.9,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.018 + Math.random() * 0.025,
+            isAccent: Math.random() < 0.35
+          });
+        }
+      }
+      if (dandelions.length === 0) {
+        for (let i = 0; i < 10; i++) {
+          const d = createDandelion(Math.random() * w, Math.random() * h, false);
+          dandelions.push(d);
         }
       }
     }
@@ -1468,46 +1612,12 @@
           size: 1.8 + Math.random() * 2.5
         });
       }
+      releaseDandelionCluster(originX, originY, 6);
     }
 
-    function loop() {
-      snowCtx.clearRect(0, 0, w, h);
-
-      for (const flake of snowflakes) {
-        flake.y += flake.speedY;
-        flake.x += flake.drift + Math.sin(flake.y * 0.01) * 0.2;
-        if (flake.y > h + 8) {
-          flake.y = -8;
-          flake.x = Math.random() * w;
-        }
-        snowCtx.beginPath();
-        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-        snowCtx.fillStyle = activeColor.isLightTheme
-          ? `rgba(30, 30, 36, ${flake.alpha * 0.45})`
-          : `rgba(245, 245, 247, ${flake.alpha})`;
-        snowCtx.fill();
-      }
-
-      for (let i = wishParticles.length - 1; i >= 0; i--) {
-        const p = wishParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        p.life -= p.decay;
-        if (p.life <= 0) {
-          wishParticles.splice(i, 1);
-          continue;
-        }
-        snowCtx.beginPath();
-        snowCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        snowCtx.fillStyle = `rgba(${activeColor.rgb}, ${p.life})`;
-        snowCtx.fill();
-      }
-
-      requestAnimationFrame(loop);
-    }
-
-    // Starlight Tree Canvas Animation
+    // =========================================================
+    // 4. Starlight Tree Canvas Animation
+    // =========================================================
     const treeCanvas = document.getElementById('treeCanvas');
     const treeCtx = treeCanvas.getContext('2d');
     let treeW = 0;
@@ -1527,7 +1637,6 @@
         treeParticles.push({
           t,
           angle: i * 2.39996,
-          radiusScale: 0.08 + t * 0.92,
           size: 1.3 + Math.random() * 2.2,
           phase: Math.random() * Math.PI * 2
         });
@@ -1565,7 +1674,6 @@
       const shootingColor = isLight ? 'rgba(30, 30, 38, ' : 'rgba(245, 245, 247, ';
       const accentParticleRgb = isLight ? '24, 24, 28' : activeColor.rgb;
 
-      // Subtle rotating orbital halo around the tree
       treeCtx.save();
       treeCtx.translate(cx, (topY + bottomY) * 0.52);
       treeCtx.rotate(Math.sin(now * 0.25) * 0.08);
@@ -1576,7 +1684,6 @@
       treeCtx.stroke();
       treeCtx.restore();
 
-      // Occasional shooting star across the upper canvas
       if (Math.random() < 0.008 && shootingStars.length < 2) {
         shootingStars.push({
           x: Math.random() * treeW * 0.7,
@@ -1697,7 +1804,527 @@
       document.getElementById('glowToggleLabel').textContent = treeGlow ? 'Soft Glow' : 'Make It Glow';
     });
 
-    // Mini Game ("Catch the Starlight")
+    // =========================================================
+    // 5. New Year 2027 Fireworks Canvas
+    // =========================================================
+    const fireworksCanvas = document.getElementById('fireworksCanvas');
+    const fireworksCtx = fireworksCanvas.getContext('2d');
+    const launchFireworksBtn = document.getElementById('launchFireworksBtn');
+    const spellScrFireworksBtn = document.getElementById('spellScrFireworksBtn');
+    const autoFireworksBtn = document.getElementById('autoFireworksBtn');
+
+    let fwW = 0;
+    let fwH = 0;
+    let autoFireworks = true;
+    let lastAutoLaunch = 0;
+    let autoScrCounter = 0;
+    const rockets = [];
+    const sparks = [];
+    const fwDandelions = [];
+    const fwTextBursts = [];
+
+    function resizeFireworksCanvas() {
+      if (!fireworksCanvas) return;
+      const rect = fireworksCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fwW = Math.max(1, rect.width);
+      fwH = Math.max(1, rect.height);
+      fireworksCanvas.width = Math.floor(fwW * dpr);
+      fireworksCanvas.height = Math.floor(fwH * dpr);
+      fireworksCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function launchFirework(targetX = null, targetY = null) {
+      if (fwW === 0 || fwH === 0) resizeFireworksCanvas();
+      const tx = targetX !== null ? targetX : fwW * (0.2 + Math.random() * 0.6);
+      const ty = targetY !== null ? targetY : fwH * (0.18 + Math.random() * 0.35);
+      rockets.push({
+        x: fwW * (0.25 + Math.random() * 0.5),
+        y: fwH + 8,
+        tx,
+        ty,
+        speed: 5.5 + Math.random() * 2.2,
+        colorRgb: Math.random() < 0.35 ? '252, 211, 77' : activeColor.rgb
+      });
+    }
+
+    function createScrGlyphPoints(cx, cy, scale = 1) {
+      const pts = [];
+      const addSeg = (x1, y1, x2, y2, steps = 6) => {
+        for (let i = 0; i <= steps; i++) {
+          const t = i / steps;
+          pts.push({ x: cx + (x1 + (x2 - x1) * t) * scale, y: cy + (y1 + (y2 - y1) * t) * scale });
+        }
+      };
+      // S
+      addSeg(-56, -14, -34, -14, 4);
+      addSeg(-56, -14, -56, 0, 3);
+      addSeg(-56, 0, -34, 0, 4);
+      addSeg(-34, 0, -34, 15, 3);
+      addSeg(-56, 15, -34, 15, 4);
+      // C
+      addSeg(6, -14, -16, -14, 4);
+      addSeg(-16, -14, -16, 15, 5);
+      addSeg(-16, 15, 6, 15, 4);
+      // R
+      addSeg(24, -14, 24, 15, 5);
+      addSeg(24, -14, 48, -14, 4);
+      addSeg(48, -14, 48, 0, 3);
+      addSeg(24, 0, 48, 0, 4);
+      addSeg(36, 0, 50, 15, 4);
+      return pts;
+    }
+
+    function launchScrFirework(cx = fwW * 0.5, cy = fwH * 0.42, targetArray = fwTextBursts) {
+      const scale = Math.max(0.7, Math.min(1.55, (targetArray === trParticles ? window.innerWidth : fwW) / 420));
+      const pts = createScrGlyphPoints(cx, cy, scale);
+      pts.forEach((pt, idx) => {
+        targetArray.push({
+          x: pt.x,
+          y: pt.y,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: (Math.random() - 0.5) * 0.35 - 0.12,
+          alpha: 1,
+          decay: 0.0085 + (idx % 3) * 0.0012,
+          size: 2.2,
+          colorRgb: idx % 4 === 0 ? '252, 211, 77' : activeColor.rgb
+        });
+      });
+    }
+
+    function explodeFirework(x, y, colorRgb) {
+      const count = 48;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+        const speed = 1.4 + Math.random() * 3.8;
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.015 + Math.random() * 0.014,
+          size: 1.4 + Math.random() * 2,
+          colorRgb
+        });
+      }
+      for (let i = 0; i < 3; i++) {
+        fwDandelions.push({
+          x: x + (Math.random() - 0.5) * 20,
+          y: y + (Math.random() - 0.5) * 12,
+          vx: (Math.random() - 0.5) * 0.6,
+          vy: -(0.35 + Math.random() * 0.45),
+          size: 4 + Math.random() * 3,
+          swayPhase: Math.random() * Math.PI * 2,
+          alpha: 0.85,
+          decay: 0.006,
+          isGold: Math.random() < 0.5
+        });
+      }
+    }
+
+    fireworksCanvas.addEventListener('click', (e) => {
+      const rect = fireworksCanvas.getBoundingClientRect();
+      launchFirework(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    launchFireworksBtn.addEventListener('click', () => {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => launchFirework(), i * 180);
+      }
+    });
+
+    spellScrFireworksBtn.addEventListener('click', () => {
+      if (fwW === 0 || fwH === 0) resizeFireworksCanvas();
+      explodeFirework(fwW * 0.5, fwH * 0.42, activeColor.rgb);
+      launchScrFirework(fwW * 0.5, fwH * 0.42, fwTextBursts);
+    });
+
+    autoFireworksBtn.addEventListener('click', () => {
+      autoFireworks = !autoFireworks;
+      autoFireworksBtn.textContent = autoFireworks ? 'Auto: On' : 'Auto: Off';
+    });
+
+    function animateFireworks(now = performance.now()) {
+      if (fwW === 0 || fwH === 0) resizeFireworksCanvas();
+      fireworksCtx.fillStyle = activeColor.isLightTheme
+        ? 'rgba(240, 240, 245, 0.24)'
+        : 'rgba(10, 8, 12, 0.22)';
+      fireworksCtx.fillRect(0, 0, fwW, fwH);
+
+      if (autoFireworks && now - lastAutoLaunch > 1550 && !newYearModule.classList.contains('stage-hidden')) {
+        lastAutoLaunch = now;
+        autoScrCounter++;
+        if (autoScrCounter % 3 === 0) {
+          explodeFirework(fwW * 0.5, fwH * 0.42, '252, 211, 77');
+          launchScrFirework(fwW * 0.5, fwH * 0.42, fwTextBursts);
+        } else {
+          launchFirework();
+        }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vx *= 0.985;
+        s.vy = s.vy * 0.985 + 0.055;
+        s.alpha -= s.decay;
+        if (s.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        fireworksCtx.beginPath();
+        fireworksCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        fireworksCtx.fillStyle = `rgba(${s.colorRgb}, ${s.alpha})`;
+        fireworksCtx.fill();
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        const dx = r.tx - r.x;
+        const dy = r.ty - r.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < r.speed + 2) {
+          explodeFirework(r.tx, r.ty, r.colorRgb);
+          rockets.splice(i, 1);
+          continue;
+        }
+        r.x += (dx / dist) * r.speed;
+        r.y += (dy / dist) * r.speed;
+        fireworksCtx.beginPath();
+        fireworksCtx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        fireworksCtx.fillStyle = `rgba(${r.colorRgb}, 0.95)`;
+        fireworksCtx.fill();
+      }
+
+      for (let i = fwTextBursts.length - 1; i >= 0; i--) {
+        const p = fwTextBursts[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          fwTextBursts.splice(i, 1);
+          continue;
+        }
+        fireworksCtx.beginPath();
+        fireworksCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fireworksCtx.fillStyle = `rgba(${p.colorRgb}, ${p.alpha})`;
+        fireworksCtx.fill();
+      }
+
+      const isLight = Boolean(activeColor && activeColor.isLightTheme);
+      for (let i = fwDandelions.length - 1; i >= 0; i--) {
+        const d = fwDandelions[i];
+        d.swayPhase += 0.02;
+        d.x += d.vx + Math.sin(d.swayPhase) * 0.25;
+        d.y += d.vy;
+        d.alpha -= d.decay;
+        if (d.alpha <= 0) {
+          fwDandelions.splice(i, 1);
+          continue;
+        }
+        drawDandelion(fireworksCtx, d, isLight);
+      }
+
+      requestAnimationFrame(animateFireworks);
+    }
+
+    function loop() {
+      snowCtx.clearRect(0, 0, w, h);
+      const isLight = Boolean(activeColor && activeColor.isLightTheme);
+
+      // Soft twinkling sparkling lights
+      for (const sp of sparkles) {
+        sp.phase += sp.speed;
+        const tw = Math.pow(0.5 + 0.5 * Math.sin(sp.phase), 3);
+        snowCtx.save();
+        snowCtx.translate(sp.x, sp.y);
+        snowCtx.globalAlpha = tw * (isLight ? 0.45 : 0.78);
+        snowCtx.fillStyle = sp.isAccent
+          ? `rgba(${activeColor.rgb}, 1)`
+          : (isLight ? 'rgba(24, 24, 28, 0.9)' : 'rgba(255, 244, 214, 1)');
+        const arm = sp.r * 2.2 * (0.5 + tw * 0.6);
+        snowCtx.beginPath();
+        snowCtx.moveTo(0, -arm);
+        snowCtx.quadraticCurveTo(0, 0, arm, 0);
+        snowCtx.quadraticCurveTo(0, 0, 0, arm);
+        snowCtx.quadraticCurveTo(0, 0, -arm, 0);
+        snowCtx.quadraticCurveTo(0, 0, 0, -arm);
+        snowCtx.fill();
+        snowCtx.restore();
+      }
+
+      // Falling snow
+      for (const flake of snowflakes) {
+        flake.y += flake.speedY;
+        flake.x += flake.drift + Math.sin(flake.y * 0.01) * 0.2;
+        if (flake.y > h + 8) {
+          flake.y = -8;
+          flake.x = Math.random() * w;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = isLight
+          ? `rgba(30, 30, 36, ${flake.alpha * 0.42})`
+          : `rgba(245, 245, 247, ${flake.alpha})`;
+        snowCtx.fill();
+      }
+
+      // Drifting wishing dandelions
+      for (let i = dandelions.length - 1; i >= 0; i--) {
+        const d = dandelions[i];
+        d.swayPhase += d.swaySpeed;
+        d.x += d.vx + Math.sin(d.swayPhase) * 0.35;
+        d.y += d.vy;
+        if (d.decay > 0) {
+          d.alpha -= d.decay;
+          if (d.alpha <= 0) {
+            dandelions.splice(i, 1);
+            continue;
+          }
+        } else if (d.y < -25 || d.x > w + 25) {
+          d.x = Math.random() * w * 0.85;
+          d.y = h + 20;
+        }
+        drawDandelion(snowCtx, d, isLight);
+      }
+
+      // Wish burst particles
+      for (let i = wishParticles.length - 1; i >= 0; i--) {
+        const p = wishParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          wishParticles.splice(i, 1);
+          continue;
+        }
+        snowCtx.beginPath();
+        snowCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(${activeColor.rgb}, ${p.life})`;
+        snowCtx.fill();
+      }
+
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================
+    // 6. New Year 2027 Countdown Gate & 10 -> 0 Transition
+    // =========================================================
+    const targetNewYear = new Date('2027-01-01T00:00:00').getTime();
+    let isUnlocked = false;
+    let countdownTimerId = null;
+
+    const cdDays = document.getElementById('cdDays');
+    const cdHours = document.getElementById('cdHours');
+    const cdMins = document.getElementById('cdMins');
+    const cdSecs = document.getElementById('cdSecs');
+    const countdownLabel = document.getElementById('countdownLabel');
+    const openCardBtn = document.getElementById('openCardBtn');
+    const openCardBtnLabel = document.getElementById('openCardBtnLabel');
+    const previewUnlockBtn = document.getElementById('previewUnlockBtn');
+
+    const transitionOverlay = document.getElementById('newYearTransitionOverlay');
+    const transitionCanvas = document.getElementById('transitionFireworksCanvas');
+    const transitionCtx = transitionCanvas.getContext('2d');
+    const transitionKicker = document.getElementById('transitionKicker');
+    const transitionNumber = document.getElementById('transitionNumber');
+    const transitionHeadline = document.getElementById('transitionHeadline');
+    const transitionSub = document.getElementById('transitionSub');
+    const skipTransitionBtn = document.getElementById('skipTransitionBtn');
+    const enterLetterFromTransitionBtn = document.getElementById('enterLetterFromTransitionBtn');
+    const replayCountdownBtn = document.getElementById('replayCountdownBtn');
+
+    let transitionIntervalId = null;
+    let transitionFinishTimeoutId = null;
+    let transitionRafId = null;
+    let transitionAfterAction = 'letter'; // 'letter' | 'newyear'
+    const trParticles = [];
+
+    function resizeTransitionCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      transitionCanvas.width = Math.floor(window.innerWidth * dpr);
+      transitionCanvas.height = Math.floor(window.innerHeight * dpr);
+      transitionCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnTransitionBurst(cx, cy, count = 64) {
+      const palette = [activeColor.rgb, '252, 211, 77', '248, 250, 252', '251, 191, 36'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+        const speed = 1.8 + Math.random() * 5.2;
+        trParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.012,
+          size: 1.5 + Math.random() * 2.4,
+          colorRgb: palette[Math.floor(Math.random() * palette.length)]
+        });
+      }
+    }
+
+    function animateTransitionFireworks() {
+      transitionCtx.fillStyle = 'rgba(10, 8, 12, 0.2)';
+      transitionCtx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = trParticles.length - 1; i >= 0; i--) {
+        const p = trParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.055;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          trParticles.splice(i, 1);
+          continue;
+        }
+        transitionCtx.beginPath();
+        transitionCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        transitionCtx.fillStyle = `rgba(${p.colorRgb}, ${p.alpha})`;
+        transitionCtx.fill();
+      }
+
+      if (!transitionOverlay.classList.contains('hidden') || trParticles.length > 0) {
+        transitionRafId = requestAnimationFrame(animateTransitionFireworks);
+      } else {
+        transitionRafId = null;
+      }
+    }
+
+    function clearTransitionTimers() {
+      clearInterval(transitionIntervalId);
+      clearTimeout(transitionFinishTimeoutId);
+      transitionIntervalId = null;
+      transitionFinishTimeoutId = null;
+    }
+
+    function finishNewYearTransition() {
+      clearTransitionTimers();
+      transitionOverlay.classList.add('hidden');
+      transitionOverlay.classList.remove('flex');
+      setHubVisibility(true);
+      if (transitionAfterAction === 'newyear') {
+        setActiveModule('newyear');
+        for (let i = 0; i < 3; i++) {
+          setTimeout(() => launchFirework(), i * 200);
+        }
+      } else {
+        setActiveModule('letter');
+      }
+      releaseWishBurst(w / 2, h / 2);
+    }
+
+    function startNewYearTransition(afterAction = 'letter') {
+      transitionAfterAction = afterAction;
+      clearTransitionTimers();
+      resizeTransitionCanvas();
+      trParticles.length = 0;
+
+      let current = 10;
+      transitionKicker.textContent = 'From Christmas to 2027';
+      transitionHeadline.textContent = 'Counting down to New Year';
+      transitionSub.textContent = `Wishing dandelions & starlight gathering for ${note.to}`;
+      skipTransitionBtn.classList.remove('hidden');
+      enterLetterFromTransitionBtn.classList.add('hidden');
+
+      const paintNumber = (val) => {
+        transitionNumber.textContent = String(val);
+        transitionNumber.classList.remove('countdown-num-pop');
+        void transitionNumber.offsetWidth;
+        transitionNumber.classList.add('countdown-num-pop');
+      };
+
+      transitionOverlay.classList.remove('hidden');
+      transitionOverlay.classList.add('flex');
+      if (!transitionRafId) {
+        transitionRafId = requestAnimationFrame(animateTransitionFireworks);
+      }
+
+      paintNumber(current);
+      spawnTransitionBurst(window.innerWidth * 0.5, window.innerHeight * 0.35, 22);
+
+      transitionIntervalId = setInterval(() => {
+        current -= 1;
+        if (current > 0) {
+          paintNumber(current);
+          spawnTransitionBurst(
+            window.innerWidth * (0.25 + Math.random() * 0.5),
+            window.innerHeight * (0.22 + Math.random() * 0.28),
+            26
+          );
+          return;
+        }
+
+        clearInterval(transitionIntervalId);
+        transitionIntervalId = null;
+
+        paintNumber(0);
+        transitionKicker.textContent = 'Midnight · January 1, 2027';
+        transitionHeadline.textContent = 'Happy New Year!';
+        transitionSub.textContent = `Warmest wishes from ${note.from} to ${note.to}`;
+        skipTransitionBtn.classList.add('hidden');
+        enterLetterFromTransitionBtn.classList.remove('hidden');
+        enterLetterFromTransitionBtn.textContent = afterAction === 'newyear' ? 'Back to Sky' : 'Read Letter';
+
+        spawnTransitionBurst(window.innerWidth * 0.5, window.innerHeight * 0.36, 85);
+        launchScrFirework(window.innerWidth * 0.5, window.innerHeight * 0.36, trParticles);
+        setTimeout(() => spawnTransitionBurst(window.innerWidth * 0.28, window.innerHeight * 0.3, 60), 260);
+        setTimeout(() => spawnTransitionBurst(window.innerWidth * 0.72, window.innerHeight * 0.32, 60), 480);
+        releaseDandelionCluster(window.innerWidth * 0.5, window.innerHeight * 0.65, 16);
+
+        transitionFinishTimeoutId = setTimeout(() => {
+          finishNewYearTransition();
+        }, 2800);
+      }, 1000);
+    }
+
+    skipTransitionBtn.addEventListener('click', finishNewYearTransition);
+    enterLetterFromTransitionBtn.addEventListener('click', finishNewYearTransition);
+    replayCountdownBtn.addEventListener('click', () => startNewYearTransition('newyear'));
+
+    function unlockCoverCard(manual = false) {
+      isUnlocked = true;
+      clearInterval(countdownTimerId);
+      cdDays.textContent = '00';
+      cdHours.textContent = '00';
+      cdMins.textContent = '00';
+      cdSecs.textContent = '00';
+      countdownLabel.textContent = manual ? 'Preview unlocked' : 'Happy New Year 2027';
+      openCardBtn.disabled = false;
+      openCardBtnLabel.textContent = 'Open Your Card';
+      previewUnlockBtn.classList.add('hidden');
+      releaseWishBurst(w / 2, h / 2);
+      if (manual) showToast('Preview unlocked');
+    }
+
+    function updateCountdown() {
+      if (isUnlocked) return;
+      const diff = targetNewYear - Date.now();
+      if (diff <= 0) {
+        unlockCoverCard(false);
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      cdDays.textContent = String(days).padStart(2, '0');
+      cdHours.textContent = String(hours).padStart(2, '0');
+      cdMins.textContent = String(mins).padStart(2, '0');
+      cdSecs.textContent = String(secs).padStart(2, '0');
+    }
+
+    previewUnlockBtn.addEventListener('click', () => unlockCoverCard(true));
+
+    // =========================================================
+    // 7. Mini Game ("Catch the Starlight")
+    // =========================================================
     const gameCanvas = document.getElementById('gameCanvas');
     const gameCtx = gameCanvas.getContext('2d');
     const gameOverlay = document.getElementById('gameOverlay');
@@ -1843,7 +2470,6 @@
             continue;
           }
 
-          // Draw falling star or coal drop
           gameCtx.beginPath();
           gameCtx.arc(d.x, d.y, d.isCoal ? 7.5 : 6.5, 0, Math.PI * 2);
           gameCtx.fillStyle = d.isCoal
@@ -1857,7 +2483,6 @@
         }
       }
 
-      // Draw catch burst particles
       for (let i = gameBursts.length - 1; i >= 0; i--) {
         const b = gameBursts[i];
         b.x += b.vx;
@@ -1873,7 +2498,6 @@
         gameCtx.fill();
       }
 
-      // Draw catcher bar
       const barY = gameH - 28;
       gameCtx.fillStyle = `rgba(${activeColor.rgb}, 0.9)`;
       gameCtx.beginPath();
@@ -1883,7 +2507,9 @@
       requestAnimationFrame(animateGame);
     }
 
-    // Stage & Hub Navigation
+    // =========================================================
+    // 8. Stage & Hub Navigation
+    // =========================================================
     const authGate = document.getElementById('authGate');
     const authForm = document.getElementById('authForm');
     const authEmailInput = document.getElementById('authEmailInput');
@@ -1893,6 +2519,7 @@
     const animationModule = document.getElementById('animationModule');
     const coverCard = document.getElementById('coverCard');
     const openedCard = document.getElementById('openedCard');
+    const newYearModule = document.getElementById('newYearModule');
     const gameModule = document.getElementById('gameModule');
     const secretModule = document.getElementById('secretModule');
     const openPersonalizeBtn = document.getElementById('openPersonalizeBtn');
@@ -1900,7 +2527,6 @@
     const colorEntryForm = document.getElementById('colorEntryForm');
     const colorInput = document.getElementById('colorInput');
     const reopenColorPickerBtn = document.getElementById('reopenColorPickerBtn');
-    const openCardBtn = document.getElementById('openCardBtn');
     const replayBtn = document.getElementById('replayBtn');
     const sendWishBtn = document.getElementById('sendWishBtn');
     const audioToggleBtn = document.getElementById('audioToggleBtn');
@@ -1908,7 +2534,7 @@
     const audioIconOn = document.getElementById('audioIconOn');
     const audioLabel = document.getElementById('audioLabel');
 
-    const allStages = [authGate, entryModule, animationModule, coverCard, openedCard, gameModule, secretModule];
+    const allStages = [authGate, entryModule, animationModule, coverCard, openedCard, newYearModule, gameModule, secretModule];
 
     function showStage(targetStage) {
       allStages.forEach((stage) => {
@@ -1946,6 +2572,10 @@
       } else if (moduleName === 'tree') {
         showStage(animationModule);
         resizeTreeCanvas();
+      } else if (moduleName === 'newyear') {
+        showStage(newYearModule);
+        resizeFireworksCanvas();
+        launchFirework();
       } else if (moduleName === 'game') {
         showStage(gameModule);
         resizeGameCanvas();
@@ -2025,9 +2655,8 @@
     });
 
     openCardBtn.addEventListener('click', () => {
-      setHubVisibility(true);
-      setActiveModule('letter');
-      releaseWishBurst(w / 2, h / 2);
+      if (!isUnlocked) return;
+      startNewYearTransition('letter');
     });
 
     replayBtn.addEventListener('click', () => {
@@ -2054,24 +2683,23 @@
     let chimeTimer = null;
     let melodyStep = 0;
 
-    // Gentle nostalgic music-box progression (warm Cmaj7 -> Am7 -> Fmaj7 -> G)
     const nostalgicMelody = [
-      { f: 523.25, h: 1046.50 }, // C5 + overtone
-      { f: 659.25, h: 1318.51 }, // E5
-      { f: 783.99, h: 1567.98 }, // G5
-      { f: 987.77, h: 1975.53 }, // B5
-      { f: 783.99, h: 1567.98 }, // G5
-      { f: 659.25, h: 1318.51 }, // E5
-      { f: 440.00, h: 880.00 },  // A4
-      { f: 523.25, h: 1046.50 }, // C5
-      { f: 659.25, h: 1318.51 }, // E5
-      { f: 783.99, h: 1567.98 }, // G5
-      { f: 349.23, h: 698.46 },  // F4
-      { f: 440.00, h: 880.00 },  // A4
-      { f: 523.25, h: 1046.50 }, // C5
-      { f: 659.25, h: 1318.51 }, // E5
-      { f: 392.00, h: 783.99 },  // G4
-      { f: 493.88, h: 987.77 }   // B4
+      { f: 523.25, h: 1046.50 },
+      { f: 659.25, h: 1318.51 },
+      { f: 783.99, h: 1567.98 },
+      { f: 987.77, h: 1975.53 },
+      { f: 783.99, h: 1567.98 },
+      { f: 659.25, h: 1318.51 },
+      { f: 440.00, h: 880.00 },
+      { f: 523.25, h: 1046.50 },
+      { f: 659.25, h: 1318.51 },
+      { f: 783.99, h: 1567.98 },
+      { f: 349.23, h: 698.46 },
+      { f: 440.00, h: 880.00 },
+      { f: 523.25, h: 1046.50 },
+      { f: 659.25, h: 1318.51 },
+      { f: 392.00, h: 783.99 },
+      { f: 493.88, h: 987.77 }
     ];
 
     function playChimeNote() {
@@ -2087,7 +2715,6 @@
         const notePair = nostalgicMelody[melodyStep % nostalgicMelody.length];
         melodyStep++;
 
-        // Main warm bell tone (~5/10 loudness)
         const oscMain = audioCtx.createOscillator();
         const gainMain = audioCtx.createGain();
         oscMain.type = 'triangle';
@@ -2097,7 +2724,6 @@
         gainMain.gain.exponentialRampToValueAtTime(0.18, now + 0.03);
         gainMain.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
 
-        // Soft crystalline music-box overtone
         const oscOvertone = audioCtx.createOscillator();
         const gainOvertone = audioCtx.createGain();
         oscOvertone.type = 'sine';
@@ -2134,6 +2760,7 @@
       }
     });
 
+    // Secret Note (3 Sequential Questions + Notes)
     const secretForm = document.getElementById('secretForm');
     const secretAnswerInput = document.getElementById('secretAnswerInput');
     const secretHintText = document.getElementById('secretHintText');
@@ -2142,8 +2769,7 @@
     const relockSecretBtn = document.getElementById('relockSecretBtn');
     const navLockIcon = document.getElementById('navLockIcon');
     const navUnlockIcon = document.getElementById('navUnlockIcon');
-
-    let wrongAttempts = [0, 0, 0];
+    let wrongAttempts = [0, 0, 0, 0, 0, 0];
 
     secretForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -2165,7 +2791,7 @@
 
         renderSecretStep();
         releaseWishBurst(w / 2, h / 2);
-        showToast(secretStep === 2 ? 'Most important note unlocked!' : `Hidden note ${secretStep + 1} unlocked!`);
+        showToast(secretStep === steps.length - 1 ? 'Deepest note unlocked!' : `Hidden note ${secretStep + 1} unlocked!`);
       } else {
         wrongAttempts[secretStep]++;
         secretAnswerInput.classList.remove('shake');
@@ -2180,9 +2806,10 @@
     });
 
     nextQuestionBtn.addEventListener('click', () => {
+      const totalSteps = getSecretSteps().length;
       secretHintText.textContent = '';
       secretAnswerInput.value = '';
-      if (secretStep < 2) {
+      if (secretStep < totalSteps - 1) {
         secretStep++;
         viewingUnlockedNote = unlockedSteps[secretStep];
       } else {
@@ -2194,9 +2821,9 @@
 
     relockSecretBtn.addEventListener('click', () => {
       secretStep = 0;
-      unlockedSteps = [false, false, false];
+      unlockedSteps = [false, false, false, false, false, false];
       viewingUnlockedNote = false;
-      wrongAttempts = [0, 0, 0];
+      wrongAttempts = [0, 0, 0, 0, 0, 0];
       secretAnswerInput.value = '';
       secretHintText.textContent = '';
       navLockIcon.classList.remove('hidden');
@@ -2231,7 +2858,6 @@
       qrCodeContainer.innerHTML = '';
       const shareUrl = buildShareUrl();
 
-      // QRCode.js throws "code length overflow" when URLs with 1000+ word notes exceed capacity
       if (shareUrl.length > 1800) {
         qrCodeContainer.classList.add('hidden');
         if (qrStatusText) {
@@ -2327,6 +2953,8 @@
     window.addEventListener('resize', () => {
       resize();
       resizeTreeCanvas();
+      resizeFireworksCanvas();
+      resizeTransitionCanvas();
       resizeGameCanvas();
     });
     window.onload = () => {
@@ -2334,8 +2962,14 @@
       loadFromUrl();
       initTreeParticles();
       resize();
+      resizeFireworksCanvas();
+      updateCountdown();
+      if (!isUnlocked) {
+        countdownTimerId = setInterval(updateCountdown, 1000);
+      }
       loop();
       animateTree();
+      requestAnimationFrame(animateFireworks);
       animateGame();
     };
   </script>
